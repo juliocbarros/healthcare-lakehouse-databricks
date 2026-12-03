@@ -1,1 +1,88 @@
-# healthcare-lakehouse-databricks
+# Healthcare Lakehouse on Databricks
+
+End-to-end data engineering project that turns the raw extracts of a (synthetic) **hospital information system** into an analytics-ready **star schema**, using the **Medallion Architecture** on **Databricks** with **Unity Catalog**, **Delta Lake** and **PySpark**.
+
+> 🚧 **Status:** in progress. See the [roadmap](#roadmap).
+
+---
+
+## Business context
+
+A hospital network exports 22 operational tables (patients, appointments, visits, diagnoses, treatments, medications, billing, payments, insurance, staff, inventory and suppliers) as daily CSV extracts. The goal is to build a reliable, governed lakehouse that supports **clinical**, **financial** and **supply-chain** KPIs, such as:
+
+- Patient volume and visit trends by department
+- Revenue, outstanding balance and payment lag
+- Diagnosis and treatment mix
+- Inventory levels and stock-outs
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Kaggle CSVs<br/>22 tables · 127 files] -->|Upload| B[(Landing<br/>UC Volume)]
+    B -->|Auto Loader| C[(Bronze<br/>raw Delta)]
+    C -->|PySpark · data quality| D[(Silver<br/>clean · typed · PII masked)]
+    D -->|Dimensional modeling| E[(Gold<br/>star schema)]
+    E --> F[AI/BI Dashboard]
+```
+
+| Layer   | Unity Catalog object               | Responsibility                                            |
+|---------|------------------------------------|-----------------------------------------------------------|
+| Landing | `health_ehp.landing.stg_ehp_raw`   | Raw files exactly as received                             |
+| Bronze  | `health_ehp.bronze`                | Raw Delta tables + ingestion metadata (file, timestamp)   |
+| Silver  | `health_ehp.silver`                | Typing, deduplication, data quality rules, PII masking    |
+| Gold    | `health_ehp.gold`                  | Facts and dimensions for BI                               |
+
+## Tech stack
+
+Databricks (Free Edition) · Unity Catalog · Delta Lake · PySpark · Spark SQL · Auto Loader · Declarative Automation Bundles · GitHub Actions
+
+## Repository structure
+
+```
+├── databricks.yml        # Bundle definition (jobs & pipelines as code)
+├── src/
+│   ├── 00_setup/         # Catalog, schemas, volume
+│   ├── bronze/           # Ingestion
+│   ├── silver/           # Cleansing & conformance
+│   └── gold/             # Dimensional model
+├── tests/                # Unit tests (pytest)
+├── docs/                 # Architecture, data dictionary, decisions
+├── dashboards/           # Dashboard screenshots
+└── .github/workflows/    # CI
+```
+
+## Key engineering decisions
+
+_To be documented as the project evolves_, including:
+
+- Handling a 90M-row inventory table within Free Edition compute limits
+- Data quality rules for known source issues (duplicate files, partial coverage)
+- PII masking strategy for patient and staff data
+
+## How to run
+
+1. Download the dataset — see [`docs/data_upload.md`](docs/data_upload.md).
+2. Run [`src/00_setup/01_create_catalog_schemas_volume.sql`](src/00_setup/01_create_catalog_schemas_volume.sql).
+3. Upload the CSV files to the landing volume.
+4. _Pipeline steps coming soon._
+
+## Roadmap
+
+- [x] Repository and project structure
+- [x] Unity Catalog setup (catalog, schemas, volume)
+- [ ] Bronze ingestion with Auto Loader
+- [ ] Silver transformations + data quality
+- [ ] Gold star schema
+- [ ] Orchestration job (bundle)
+- [ ] Dashboard
+- [ ] CI with unit tests
+
+## Dataset
+
+[Health Care Data Set (20+ Tables)](https://www.kaggle.com/datasets/moid1234/health-care-data-set-20-tables) on Kaggle.
+All data is **synthetic**; no real patient information is used. PII masking is implemented to demonstrate healthcare data-handling best practices.
+
+## Author
+
+**Julio Barros** — Data Engineer / BI Developer · [GitHub](https://github.com/juliocbarros)
