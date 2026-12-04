@@ -46,6 +46,7 @@ Databricks (Free Edition) · Unity Catalog · Delta Lake · PySpark · Spark SQL
 │   ├── bronze/           # Ingestion
 │   ├── silver/           # Cleansing & conformance
 │   └── gold/             # Dimensional model
+├── scripts/              # Local utilities (data upload)
 ├── tests/                # Unit tests (pytest)
 ├── docs/                 # Architecture, data dictionary, decisions
 ├── dashboards/           # Dashboard screenshots
@@ -54,23 +55,24 @@ Databricks (Free Edition) · Unity Catalog · Delta Lake · PySpark · Spark SQL
 
 ## Key engineering decisions
 
-_To be documented as the project evolves_, including:
+Full records in [`docs/decisions.md`](docs/decisions.md).
 
-- Handling a 90M-row inventory table within Free Edition compute limits
-- Data quality rules for known source issues (duplicate files, partial coverage)
-- PII masking strategy for patient and staff data
+- **ADR-001** · Incremental, batch-based loading of a 90M-row inventory table within Free Edition compute limits
+- **ADR-002** · Excluding a duplicated source file at landing, with deduplication in Silver as a safety net
+- _Coming next:_ data quality rules for partial coverage, PII masking strategy
 
 ## How to run
 
 1. Download the dataset — see [`docs/data_upload.md`](docs/data_upload.md).
 2. Run [`src/00_setup/01_create_catalog_schemas_volume.sql`](src/00_setup/01_create_catalog_schemas_volume.sql).
-3. Upload the CSV files to the landing volume.
+3. Upload the CSV files with [`scripts/upload_to_volume.ps1`](scripts/upload_to_volume.ps1).
 4. _Pipeline steps coming soon._
 
 ## Roadmap
 
 - [x] Repository and project structure
 - [x] Unity Catalog setup (catalog, schemas, volume)
+- [x] Landing upload script (batch loading for large tables)
 - [ ] Bronze ingestion with Auto Loader
 - [ ] Silver transformations + data quality
 - [ ] Gold star schema
