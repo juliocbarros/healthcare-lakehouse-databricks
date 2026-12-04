@@ -48,6 +48,20 @@ SOURCE_TABLES: dict[str, SourceTable] = {
 }
 
 
+# Source row counts measured over every CSV file (see the data dictionary).
+# INVN is omitted: it is loaded in batches, so its expected count changes over time.
+EXPECTED_ROWS: dict[str, int] = {
+    "ALGY": 44, "APPT": 974_032, "BILL": 917_331, "DIAG": 1_602_174, "DPMT": 30,
+    "EQPM": 10_190, "INSR": 457_072, "MDBL": 465_152, "MDCN": 346_302, "MEDT": 312_870,
+    "PATN": 351_765, "PMNT": 2_774_514, "PTAL": 644_303, "ROMS": 24_302, "SPLY": 721_134,
+    "STFF": 5_496, "TMMD": 3_209_411, "TRTM": 917_191, "VIST": 917_331, "VNDR": 13_562,
+    "VPMT": 1_802_488,
+}
+
+# Files intentionally not loaded (docs/decisions.md, ADR-002)
+EXCLUDED_FILES: dict[str, set[str]] = {"TMMD": {"STG_EHP__TMMD.csv"}}
+
+
 def parse_table_selection(selection: str) -> list[str]:
     """Turn a widget value like 'ALL' or 'patn, vist' into a validated list of table codes."""
     value = (selection or "").strip()
