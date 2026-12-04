@@ -42,6 +42,7 @@ Databricks (Free Edition) · Unity Catalog · Delta Lake · PySpark · Spark SQL
 ```
 ├── databricks.yml        # Bundle definition (jobs & pipelines as code)
 ├── src/
+│   ├── common/           # Shared config & naming conventions (unit tested)
 │   ├── 00_setup/         # Catalog, schemas, volume
 │   ├── bronze/           # Ingestion
 │   ├── silver/           # Cleansing & conformance
@@ -66,14 +67,15 @@ Full records in [`docs/decisions.md`](docs/decisions.md).
 1. Download the dataset — see [`docs/data_upload.md`](docs/data_upload.md).
 2. Run [`src/00_setup/01_create_catalog_schemas_volume.sql`](src/00_setup/01_create_catalog_schemas_volume.sql).
 3. Upload the CSV files with [`scripts/upload_to_volume.ps1`](scripts/upload_to_volume.ps1).
-4. _Pipeline steps coming soon._
+4. Run [`src/bronze/01_ingest_bronze_autoloader.py`](src/bronze/01_ingest_bronze_autoloader.py).
+5. _Silver and Gold steps coming soon._
 
 ## Roadmap
 
 - [x] Repository and project structure
 - [x] Unity Catalog setup (catalog, schemas, volume)
 - [x] Landing upload script (batch loading for large tables)
-- [ ] Bronze ingestion with Auto Loader
+- [x] Bronze ingestion with Auto Loader (incremental, lineage columns, schema rescue)
 - [ ] Silver transformations + data quality
 - [ ] Gold star schema
 - [ ] Orchestration job (bundle)
