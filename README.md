@@ -60,7 +60,23 @@ Full records in [`docs/decisions.md`](docs/decisions.md).
 
 - **ADR-001** · Incremental, batch-based loading of a 90M-row inventory table within Free Edition compute limits
 - **ADR-002** · Excluding a duplicated source file at landing, with deduplication in Silver as a safety net
+- **ADR-003** · CI/CD with bundles and a least-privilege service principal (and why not OIDC on Free Edition)
 - _Coming next:_ data quality rules for partial coverage, PII masking strategy
+
+## CI/CD
+
+```mermaid
+flowchart LR
+    A[feature branch] -->|Pull Request| B[CI<br/>ruff · pytest · bundle validate]
+    B -->|merge to main| C[CD<br/>bundle deploy -t prod]
+    C --> D[Databricks job<br/>runs as service principal]
+```
+
+- **CI** runs on every pull request: lint, unit tests and Databricks bundle validation.
+- **CD** deploys the job to the `prod` target on every merge to `main`, authenticated with a
+  dedicated service principal (OAuth M2M). See [ADR-003](docs/decisions.md).
+- **Quality gate:** the pipeline reconciles every Bronze table against the source files and fails on
+  any mismatch, so bad data never reaches Silver.
 
 ## How to run
 
@@ -76,11 +92,11 @@ Full records in [`docs/decisions.md`](docs/decisions.md).
 - [x] Unity Catalog setup (catalog, schemas, volume)
 - [x] Landing upload script (batch loading for large tables)
 - [x] Bronze ingestion with Auto Loader (incremental, lineage columns, schema rescue)
+- [x] Bronze reconciliation quality gate
+- [x] Orchestration job (bundle) + CI/CD with service principal
 - [ ] Silver transformations + data quality
 - [ ] Gold star schema
-- [ ] Orchestration job (bundle)
 - [ ] Dashboard
-- [ ] CI with unit tests
 
 ## Dataset
 

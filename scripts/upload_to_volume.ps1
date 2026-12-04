@@ -44,7 +44,6 @@ $excluded = @("STG_EHP__TMMD.csv")
 $files = Get-ChildItem -Path $SourceDir -Filter "STG_EHP__*.csv" -Recurse -File | Sort-Object FullName
 $uploaded = 0
 $bytes = 0
-$createdDirs = @{}
 
 foreach ($file in $files) {
     if ($excluded -contains $file.Name) {
@@ -62,13 +61,6 @@ foreach ($file in $files) {
     }
     elseif ($OnlyInvn) {
         continue
-    }
-
-    # `fs cp` does not create parent folders in a volume: create the table folder once
-    if (-not $createdDirs.ContainsKey($table)) {
-        databricks fs mkdir "$VolumePath/$table" --profile $Profile
-        if ($LASTEXITCODE -ne 0) { throw "Could not create folder: $VolumePath/$table" }
-        $createdDirs[$table] = $true
     }
 
     $target = "$VolumePath/$table/$($file.Name)"

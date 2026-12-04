@@ -7,6 +7,7 @@ on:
 
 jobs:
   lint-and-test:
+    name: Lint & unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,5 +23,19 @@ jobs:
         run: ruff check .
 
       - name: Unit tests
-        # exit code 5 = no tests collected yet; treat as success until tests are added
-        run: pytest -q || [ $? -eq 5 ]
+        run: pytest -q
+
+  bundle-validate:
+    name: Validate Databricks bundle
+    runs-on: ubuntu-latest
+    # Secrets are not exposed to PRs from forks
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    env:
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+      BUNDLE_VAR_service_principal_id: ${{ secrets.DATABRICKS_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: databricks bundle validate -t prod

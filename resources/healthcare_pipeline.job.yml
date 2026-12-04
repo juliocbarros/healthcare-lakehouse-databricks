@@ -1,0 +1,33 @@
+# Orchestration job: Bronze ingestion → Bronze reconciliation (Silver and Gold tasks will be appended).
+# No cluster is declared, so tasks run on serverless compute (the only option on Free Edition).
+
+resources:
+  jobs:
+    healthcare_pipeline:
+      name: healthcare-lakehouse-pipeline
+      description: Medallion pipeline for the synthetic hospital information system (STG_EHP).
+      max_concurrent_runs: 1
+
+      tags:
+        project: healthcare-lakehouse
+
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"   # daily at 06:00
+        timezone_id: America/New_York
+        pause_status: PAUSED                     # enabled manually to save Free Edition quota
+
+      tasks:
+        - task_key: bronze_ingestion
+          notebook_task:
+            notebook_path: ../src/bronze/01_ingest_bronze_autoloader.py
+            base_parameters:
+              catalog: ${var.catalog}
+              tables: ALL
+
+        - task_key: bronze_validation
+          depends_on:
+            - task_key: bronze_ingestion
+          notebook_task:
+            notebook_path: ../src/bronze/02_validate_bronze.py
+            base_parameters:
+              catalog: ${var.catalog}
