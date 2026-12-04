@@ -7,7 +7,7 @@ on:
 
 jobs:
   lint-and-test:
-    name: Lint & unit tests
+    name: Lint & tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,13 +16,21 @@ jobs:
         with:
           python-version: "3.11"
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Install dev dependencies
-        run: pip install ruff pytest
+        run: pip install ruff pytest "pyspark==3.5.3"
 
       - name: Lint
         run: ruff check .
 
-      - name: Unit tests
+      - name: Docs are up to date
+        run: python scripts/generate_silver_docs.py --check
+
+      - name: Unit and Spark tests
         run: pytest -q
 
   bundle-validate:

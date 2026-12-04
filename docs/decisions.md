@@ -68,7 +68,7 @@ GitHub Actions needs a non-human identity to deploy to Databricks.
   `workflow_dispatch` option, to protect the Free Edition daily compute quota.
 - Two bundle targets in the same workspace: `dev` (personal sandbox, prefixed resources) and
   `prod` (deployed only by CD, `run_as` the service principal).
-- A **dedicated service principal per project** (`github-actions-healthcare`) with OAuth M2M
+- A **dedicated service principal per project** (`healthcare-lakehouse-databricks`) with OAuth M2M
   credentials stored as GitHub secrets, and Unity Catalog privileges limited to the `health_ehp` catalog.
 
 **Alternatives considered**
@@ -82,3 +82,48 @@ GitHub Actions needs a non-human identity to deploy to Databricks.
 - ✅ Production runs are reproducible and auditable (who merged what, when).
 - ✅ Least privilege: the deploy identity cannot touch other catalogs or projects.
 - ⚠️ The OAuth secret must be rotated periodically (manual on Free Edition).
+- ✅ Validated end to end: CD deployed the job, and a manual run (ingestion + reconciliation) succeeded as the service principal in 3m36s.
+
+---
+
+## ADR-004 · Metadata-driven Silver with quarantine, conservation checks and PII minimization
+
+**Status:** Accepted
+
+**Context**
+22 source tables, 230 columns, and 20 known data quality issues (mixed date formats, the text `NULL` used as a
+value, duplicated keys, codes without leading zeros, money with 13 decimals, personal data in clear text).
+Writing 22 hand-made notebooks would duplicate logic and make the rules hard to review and test.
+
+**Decision**
+- **One spec per table** (`src/common/silver_specs.py`): business names, types, source formats, primary key,
+  dedup order, masking. A generic engine turns specs into Spark SQL; a single notebook executes them.
+- **Schema guard:** every Bronze column must be mapped or explicitly dropped, otherwise the run fails
+  (no silent data loss when the source adds a column).
+- **Quarantine instead of silent nulls:** a missing key or a value that cannot be parsed sends the row to
+  `silver.dq_quarantine` with the failed rule (e.g. `invalid_value:birth_year`).
+- **Deterministic dedup** on the primary key, with the expected duplicate count asserted per table
+  (PTAL 13,249 · MEDT 235 · STFF 85 · ROMS 4 · 0 elsewhere).
+- **Conservation check:** `bronze = silver + quarantine + duplicates`, or the job fails.
+- **PII minimization at write time:** names → initials, email → domain, phone/card/bank account → last 4,
+  national ID → SHA-256, birth date → year; emergency contact and middle names dropped.
+  Raw PII stays only in Bronze, whose access should be limited to engineers and the pipeline identity.
+- **Full refresh** from Bronze on every run (~33M rows): simple and idempotent at this volume.
+- **Docs as code:** `docs/silver_data_model.md` is generated from the specs; CI fails if it is stale.
+
+**Validation**
+Ran the real Silver code with local Spark against the real source files (17 tables complete, 5 partially):
+0 rows quarantined, duplicates matched the data dictionary exactly, 250,245 / 667,086 visits split by origin.
+
+**Alternatives considered**
+- *Lakeflow Declarative Pipelines (DLT) with expectations*: native and elegant, but Free Edition allows one
+  active pipeline per type and the rules would be harder to unit test outside Databricks.
+- *Unity Catalog column masks*: dynamic masking by group is the stronger option in production; static
+  minimization was chosen so that Silver and Gold never store clear-text PII at all.
+- *Unsalted hash*: SHA-256 of a national ID can be reversed by brute force over the small ID space.
+  In production a keyed hash (HMAC with a key in a secret scope) should be used.
+
+**Consequences**
+- ✅ Adding or changing a table is a reviewed spec change, covered by tests.
+- ✅ Every row is accounted for, and every rejected row is explainable.
+- ⚠️ Full refresh will not scale indefinitely; switch to incremental MERGE with Change Data Feed if volume grows.
