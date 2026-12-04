@@ -1,0 +1,73 @@
+"""Project configuration: source tables and Unity Catalog naming conventions.
+
+Pure Python (no Spark imports) so it can be unit tested in CI.
+"""
+
+from dataclasses import dataclass
+
+DEFAULT_CATALOG = "health_ehp"
+LANDING_SCHEMA = "landing"
+LANDING_VOLUME = "stg_ehp_raw"
+BRONZE_SCHEMA = "bronze"
+CHECKPOINT_VOLUME = "checkpoints"
+
+
+@dataclass(frozen=True)
+class SourceTable:
+    code: str          # 4-letter code used by the source system (STG_EHP__<code>)
+    entity: str        # business-friendly name, used from Silver onwards
+    description: str
+
+
+SOURCE_TABLES: dict[str, SourceTable] = {
+    t.code: t
+    for t in [
+        SourceTable("ALGY", "allergy", "Allergy catalog"),
+        SourceTable("APPT", "appointment", "Patient appointments"),
+        SourceTable("BILL", "bill", "Patient bills"),
+        SourceTable("DIAG", "diagnosis", "Diagnoses per visit (2 source files)"),
+        SourceTable("DPMT", "department", "Hospital departments"),
+        SourceTable("EQPM", "equipment", "Medical equipment catalog"),
+        SourceTable("INSR", "insurance", "Patient insurance policies"),
+        SourceTable("INVN", "inventory", "Daily inventory movements per material (98 source files)"),
+        SourceTable("MDBL", "medicine_bill", "Medicine bills per visit"),
+        SourceTable("MDCN", "medicine", "Medicine catalog"),
+        SourceTable("MEDT", "medical_team", "Medical teams (staff assigned to visits)"),
+        SourceTable("PATN", "patient", "Patients (contains PII)"),
+        SourceTable("PMNT", "payment", "Patient payments (3 source files)"),
+        SourceTable("PTAL", "patient_allergy", "Patient x allergy bridge"),
+        SourceTable("ROMS", "room", "Hospital rooms"),
+        SourceTable("SPLY", "supply", "Supply orders to vendors"),
+        SourceTable("STFF", "staff", "Hospital staff (contains PII)"),
+        SourceTable("TMMD", "treatment_medication", "Medicines used in treatments (multi-file)"),
+        SourceTable("TRTM", "treatment", "Treatments per visit"),
+        SourceTable("VIST", "visit", "Patient visits (central clinical fact)"),
+        SourceTable("VNDR", "vendor", "Vendors"),
+        SourceTable("VPMT", "vendor_payment", "Payments to vendors (2 source files)"),
+    ]
+}
+
+
+def parse_table_selection(selection: str) -> list[str]:
+    """Turn a widget value like 'ALL' or 'patn, vist' into a validated list of table codes."""
+    value = (selection or "").strip()
+    if value == "" or value.upper() == "ALL":
+        return sorted(SOURCE_TABLES)
+    codes = [c.strip().upper() for c in value.split(",") if c.strip()]
+    unknown = [c for c in codes if c not in SOURCE_TABLES]
+    if unknown:
+        raise ValueError(f"Unknown table code(s): {', '.join(unknown)}")
+    return list(dict.fromkeys(codes))  # dedupe, keep order
+
+
+def bronze_table_name(code: str, catalog: str = DEFAULT_CATALOG) -> str:
+    """Bronze mirrors the source system: health_ehp.bronze.ehp_patn"""
+    return f"{catalog}.{BRONZE_SCHEMA}.ehp_{code.lower()}"
+
+
+def landing_path(code: str, catalog: str = DEFAULT_CATALOG) -> str:
+    return f"/Volumes/{catalog}/{LANDING_SCHEMA}/{LANDING_VOLUME}/{code.upper()}"
+
+
+def checkpoint_path(code: str, catalog: str = DEFAULT_CATALOG) -> str:
+    return f"/Volumes/{catalog}/{BRONZE_SCHEMA}/{CHECKPOINT_VOLUME}/ehp_{code.lower()}"
