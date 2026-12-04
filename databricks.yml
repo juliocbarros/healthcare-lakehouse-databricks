@@ -1,6 +1,8 @@
 # Declarative Automation Bundle (formerly Databricks Asset Bundles)
-# Defines this project's jobs and pipelines as code.
-# Docs: https://docs.databricks.com/dev-tools/bundles/
+# Defines this project's jobs as code. Docs: https://docs.databricks.com/dev-tools/bundles/
+#
+# The workspace host is NOT hard-coded: it comes from your CLI profile (local)
+# or from the DATABRICKS_HOST variable (GitHub Actions).
 
 bundle:
   name: healthcare-lakehouse
@@ -9,18 +11,21 @@ variables:
   catalog:
     description: Unity Catalog catalog used by the project
     default: health_ehp
-  landing_volume_path:
-    description: Root path of the raw CSV files
-    default: /Volumes/health_ehp/landing/stg_ehp_raw
+  service_principal_id:
+    description: Application ID of the service principal that runs production jobs
+    default: ""
 
-# Jobs and pipelines will be added under resources/ as the project grows.
 include:
   - resources/*.yml
 
 targets:
+  # Personal sandbox: resources are prefixed with "[dev <user>]" and schedules are paused.
   dev:
     mode: development
     default: true
-    workspace:
-      # Replace with your workspace URL, e.g. https://dbc-xxxxxxxx-xxxx.cloud.databricks.com
-      host: https://<your-workspace>.cloud.databricks.com
+
+  # Deployed only by GitHub Actions (CD) and executed as the service principal.
+  prod:
+    mode: production
+    run_as:
+      service_principal_name: ${var.service_principal_id}
