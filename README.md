@@ -45,7 +45,7 @@ Databricks (Free Edition) · Unity Catalog · Delta Lake · PySpark · Spark SQL
 │   ├── common/           # Shared config & naming conventions (unit tested)
 │   ├── 00_setup/         # Catalog, schemas, volume
 │   ├── bronze/           # Ingestion
-│   ├── silver/           # Cleansing & conformance
+│   ├── silver/           # Spec-driven cleansing, dedup, quarantine & PII masking
 │   └── gold/             # Dimensional model
 ├── scripts/              # Local utilities (data upload)
 ├── tests/                # Unit tests (pytest)
@@ -60,15 +60,32 @@ Full records in [`docs/decisions.md`](docs/decisions.md).
 
 - **ADR-001** · Incremental, batch-based loading of a 90M-row inventory table within Free Edition compute limits
 - **ADR-002** · Excluding a duplicated source file at landing, with deduplication in Silver as a safety net
-- _Coming next:_ data quality rules for partial coverage, PII masking strategy
+- **ADR-003** · CI/CD with bundles and a least-privilege service principal (and why not OIDC on Free Edition)
+- **ADR-004** · Metadata-driven Silver with quarantine, conservation checks and PII minimization
+
+## CI/CD
+
+```mermaid
+flowchart LR
+    A[feature branch] -->|Pull Request| B[CI<br/>ruff · pytest · bundle validate]
+    B -->|merge to main| C[CD<br/>bundle deploy -t prod]
+    C --> D[Databricks job<br/>runs as service principal]
+```
+
+- **CI** runs on every pull request: lint, unit tests and Databricks bundle validation.
+- **CD** deploys the job to the `prod` target on every merge to `main`, authenticated with a
+  dedicated service principal (OAuth M2M). See [ADR-003](docs/decisions.md).
+- **Quality gates:** Bronze is reconciled against the source files, and Silver asserts row conservation
+  (`bronze = silver + quarantine + duplicates`) and the known duplicate counts. Any mismatch fails the job.
+- **Tests:** 84 tests, including Spark tests of masking, quarantine and dedup, run on every PR.
 
 ## How to run
 
 1. Download the dataset — see [`docs/data_upload.md`](docs/data_upload.md).
 2. Run [`src/00_setup/01_create_catalog_schemas_volume.sql`](src/00_setup/01_create_catalog_schemas_volume.sql).
 3. Upload the CSV files with [`scripts/upload_to_volume.ps1`](scripts/upload_to_volume.ps1).
-4. Run [`src/bronze/01_ingest_bronze_autoloader.py`](src/bronze/01_ingest_bronze_autoloader.py).
-5. _Silver and Gold steps coming soon._
+4. Run the job `healthcare-lakehouse-pipeline` (deployed by CD): Bronze ingestion → Bronze reconciliation → Silver build.
+5. _Gold steps coming soon._
 
 ## Roadmap
 
@@ -76,11 +93,11 @@ Full records in [`docs/decisions.md`](docs/decisions.md).
 - [x] Unity Catalog setup (catalog, schemas, volume)
 - [x] Landing upload script (batch loading for large tables)
 - [x] Bronze ingestion with Auto Loader (incremental, lineage columns, schema rescue)
-- [ ] Silver transformations + data quality
+- [x] Bronze reconciliation quality gate
+- [x] Orchestration job (bundle) + CI/CD with service principal
+- [x] Silver: metadata-driven typing, dedup, quarantine and PII minimization ([data model](docs/silver_data_model.md))
 - [ ] Gold star schema
-- [ ] Orchestration job (bundle)
 - [ ] Dashboard
-- [ ] CI with unit tests
 
 ## Dataset
 

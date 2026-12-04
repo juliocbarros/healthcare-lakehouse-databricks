@@ -28,11 +28,11 @@ SOURCE_TABLES: dict[str, SourceTable] = {
         SourceTable("DIAG", "diagnosis", "Diagnoses per visit (2 source files)"),
         SourceTable("DPMT", "department", "Hospital departments"),
         SourceTable("EQPM", "equipment", "Medical equipment catalog"),
-        SourceTable("INSR", "insurance", "Patient insurance policies"),
-        SourceTable("INVN", "inventory", "Daily inventory movements per material (98 source files)"),
+        SourceTable("INSR", "insurance_policy", "Patient insurance policies"),
+        SourceTable("INVN", "inventory_daily", "Daily inventory movements per material (98 source files)"),
         SourceTable("MDBL", "medicine_bill", "Medicine bills per visit"),
         SourceTable("MDCN", "medicine", "Medicine catalog"),
-        SourceTable("MEDT", "medical_team", "Medical teams (staff assigned to visits)"),
+        SourceTable("MEDT", "medical_team_member", "Medical teams (staff assigned to visits)"),
         SourceTable("PATN", "patient", "Patients (contains PII)"),
         SourceTable("PMNT", "payment", "Patient payments (3 source files)"),
         SourceTable("PTAL", "patient_allergy", "Patient x allergy bridge"),
@@ -46,6 +46,20 @@ SOURCE_TABLES: dict[str, SourceTable] = {
         SourceTable("VPMT", "vendor_payment", "Payments to vendors (2 source files)"),
     ]
 }
+
+
+# Source row counts measured over every CSV file (see the data dictionary).
+# INVN is omitted: it is loaded in batches, so its expected count changes over time.
+EXPECTED_ROWS: dict[str, int] = {
+    "ALGY": 44, "APPT": 974_032, "BILL": 917_331, "DIAG": 1_602_174, "DPMT": 30,
+    "EQPM": 10_190, "INSR": 457_072, "MDBL": 465_152, "MDCN": 346_302, "MEDT": 312_870,
+    "PATN": 351_765, "PMNT": 2_774_514, "PTAL": 644_303, "ROMS": 24_302, "SPLY": 721_134,
+    "STFF": 5_496, "TMMD": 3_209_411, "TRTM": 917_191, "VIST": 917_331, "VNDR": 13_562,
+    "VPMT": 1_802_488,
+}
+
+# Files intentionally not loaded (docs/decisions.md, ADR-002)
+EXCLUDED_FILES: dict[str, set[str]] = {"TMMD": {"STG_EHP__TMMD.csv"}}
 
 
 def parse_table_selection(selection: str) -> list[str]:
