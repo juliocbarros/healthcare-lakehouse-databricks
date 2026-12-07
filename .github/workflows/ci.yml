@@ -28,7 +28,9 @@ jobs:
         run: ruff check .
 
       - name: Docs are up to date
-        run: python scripts/generate_silver_docs.py --check
+        run: |
+          python scripts/generate_silver_docs.py --check
+          python scripts/generate_gold_docs.py --check
 
       - name: Unit and Spark tests
         run: pytest -q

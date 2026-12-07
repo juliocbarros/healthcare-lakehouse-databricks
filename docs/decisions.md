@@ -127,3 +127,53 @@ Ran the real Silver code with local Spark against the real source files (17 tabl
 - ✅ Adding or changing a table is a reviewed spec change, covered by tests.
 - ✅ Every row is accounted for, and every rejected row is explainable.
 - ⚠️ Full refresh will not scale indefinitely; switch to incremental MERGE with Change Data Feed if volume grows.
+
+---
+
+## ADR-005 · Gold star schema driven by business questions, built as SQL models with data tests
+
+**Status:** Accepted
+
+**Context**
+Leadership questions (see [business_requirements.md](business_requirements.md)) span clinical operations,
+capacity, revenue cycle, workforce and supply chain. Profiling the Silver data before modeling revealed rules
+that are not documented in the source:
+
+- Patient installments always add up to `amount × (1 − coverage)`: the insurer pays the coverage share and the
+  patient the rest. Covered-100%, pending-review and write-off bills have no patient installments.
+- Bills are issued at discharge; discharges, appointments and installments run up to 7 months past the last
+  admission (2025-09-27).
+- Supply spend is `received_qty × unit_cost` (unit cost is per case): it matches the supply cost on vendor
+  payment terms in 100% of the rows (`supplied_qty × unit_cost` matched only 17%). The vendor `PMNT_DUE` field is
+  the balance left after each term, not an amount due.
+- Only walk-in visits have a room (inpatients); every completed appointment becomes exactly one visit.
+- 12,207 visit references repeat across patients, so diagnoses, treatments and medications of those visits cannot
+  be attributed to a patient.
+
+**Decision**
+- **Star schema:** 8 dimensions and 11 facts at explicit grains (visit, appointment, diagnosis, treatment,
+  medication, bill, installment, department-day census, material-day stock, delivery, vendor payment term).
+- **One SQL file per model** (`src/gold/sql/NN_model.sql`, plain `SELECT`, numbered in build order) rendered with
+  parameters from `src/common/gold_models.py`: dbt-style readability without adding a tool to Free Edition.
+- **Reporting date = 2025-09-27** (last admission): every KPI is "as of" that date and future-dated records are
+  flagged (`is_after_cutoff`), never mixed with history.
+- **Ambiguous visit references are kept and flagged** (`is_ambiguous_ref`); their clinical counts and
+  `patient_id` on child facts are NULL rather than guessed.
+- **Daily census from events:** admissions and discharges with a running sum per department, instead of
+  exploding ~60M inpatient stay-days.
+- **Natural keys** (e.g. `visit_key = visit_ref|patient_id`) instead of surrogate integers: stable across full
+  refreshes and easy to trace back to the source.
+- **86 data tests** after every build: primary key uniqueness and not-null, every foreign key resolved, and
+  business-rule assertions (installments = patient share, insurer + patient share = billed amount, supply spend =
+  vendor supply cost, completed appointment = visit, no negative census). Any failure fails the job.
+
+**Validation**
+Built all 19 tables with local Spark on the full source data (inventory: batch 1): all 86 tests passed.
+Profiling during development caught two defects before they shipped (cents left over from installment rounding
+showing as 90+ days overdue, and spend computed on ordered instead of received quantity).
+
+**Consequences**
+- ✅ Every KPI in the requirements maps to a tested column.
+- ✅ Model logic is reviewable SQL; changes go through PR, CI and the same data tests.
+- ⚠️ Full rebuild on every run; incremental models would be needed at much larger volumes.
+- ⚠️ KPIs reflect synthetic distributions (uniform categories, ~3-month stays), documented in the requirements.
