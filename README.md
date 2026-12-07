@@ -46,10 +46,10 @@ Databricks (Free Edition) · Unity Catalog · Delta Lake · PySpark · Spark SQL
 │   ├── 00_setup/         # Catalog, schemas, volume
 │   ├── bronze/           # Ingestion
 │   ├── silver/           # Spec-driven cleansing, dedup, quarantine & PII masking
-│   └── gold/             # Dimensional model
-├── scripts/              # Local utilities (data upload)
+│   └── gold/             # Star schema: one SQL model per table + build/test notebook
+├── scripts/              # Data upload and docs generators
 ├── tests/                # Unit tests (pytest)
-├── docs/                 # Architecture, data dictionary, decisions
+├── docs/                 # Requirements, data models, decisions (ADRs)
 ├── dashboards/           # Dashboard screenshots
 └── .github/workflows/    # CI
 ```
@@ -62,6 +62,7 @@ Full records in [`docs/decisions.md`](docs/decisions.md).
 - **ADR-002** · Excluding a duplicated source file at landing, with deduplication in Silver as a safety net
 - **ADR-003** · CI/CD with bundles and a least-privilege service principal (and why not OIDC on Free Edition)
 - **ADR-004** · Metadata-driven Silver with quarantine, conservation checks and PII minimization
+- **ADR-005** · Gold star schema driven by business questions, built as SQL models with data tests
 
 ## CI/CD
 
@@ -77,15 +78,15 @@ flowchart LR
   dedicated service principal (OAuth M2M). See [ADR-003](docs/decisions.md).
 - **Quality gates:** Bronze is reconciled against the source files, and Silver asserts row conservation
   (`bronze = silver + quarantine + duplicates`) and the known duplicate counts. Any mismatch fails the job.
-- **Tests:** 84 tests, including Spark tests of masking, quarantine and dedup, run on every PR.
+- **Tests:** 166 unit and Spark tests on every PR, plus 86 data tests on the Gold tables after every pipeline run.
 
 ## How to run
 
 1. Download the dataset — see [`docs/data_upload.md`](docs/data_upload.md).
 2. Run [`src/00_setup/01_create_catalog_schemas_volume.sql`](src/00_setup/01_create_catalog_schemas_volume.sql).
 3. Upload the CSV files with [`scripts/upload_to_volume.ps1`](scripts/upload_to_volume.ps1).
-4. Run the job `healthcare-lakehouse-pipeline` (deployed by CD): Bronze ingestion → Bronze reconciliation → Silver build.
-5. _Gold steps coming soon._
+4. Run the job `healthcare-lakehouse-pipeline` (deployed by CD):
+   Bronze ingestion → Bronze reconciliation → Silver build → Gold build + data tests.
 
 ## Roadmap
 
@@ -96,7 +97,8 @@ flowchart LR
 - [x] Bronze reconciliation quality gate
 - [x] Orchestration job (bundle) + CI/CD with service principal
 - [x] Silver: metadata-driven typing, dedup, quarantine and PII minimization ([data model](docs/silver_data_model.md))
-- [ ] Gold star schema
+- [x] Business requirements: leadership questions mapped to KPIs ([doc](docs/business_requirements.md))
+- [x] Gold star schema: 8 dimensions, 11 facts, 86 data tests ([data model](docs/gold_data_model.md))
 - [ ] Dashboard
 
 ## Dataset

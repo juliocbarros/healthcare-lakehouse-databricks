@@ -1,4 +1,4 @@
-# Orchestration job: Bronze ingestion → Bronze reconciliation → Silver build (Gold will be appended).
+# Orchestration job: Bronze ingestion → Bronze reconciliation → Silver build → Gold build (with data tests).
 # No cluster is declared, so tasks run on serverless compute (the only option on Free Edition).
 
 resources:
@@ -40,3 +40,12 @@ resources:
             base_parameters:
               catalog: ${var.catalog}
               tables: ALL
+
+        - task_key: gold_build
+          depends_on:
+            - task_key: silver_build
+          notebook_task:
+            notebook_path: ../src/gold/01_build_gold.py
+            base_parameters:
+              catalog: ${var.catalog}
+              models: ALL
