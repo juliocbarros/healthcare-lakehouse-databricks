@@ -1,0 +1,811 @@
+{
+  "datasets": [
+    {
+      "name": "495946b4",
+      "displayName": "ds_visits",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT\r\n  v.admission_at,\r\n  date_trunc('MONTH', v.admission_at)              AS admission_month,\r\n  coalesce(d.department_name, 'Outpatient')        AS department,\r\n  CASE WHEN v.is_inpatient THEN 'Inpatient' ELSE 'Outpatient' END AS care_setting,\r\n  v.visit_type,\r\n  v.length_of_stay_days,\r\n  CAST(v.is_readmission_30d AS INT)                AS is_readmission_30d,\r\n  CAST(v.needs_follow_up AS INT)                   AS needs_follow_up\r\nFROM health_ehp.gold.fact_visit v\r\nLEFT JOIN health_ehp.gold.dim_department d ON d.department_id = v.department_id",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "733826c0",
+      "displayName": "ds_census",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT\r\n  c.census_date,\r\n  date_trunc('MONTH', c.census_date) AS census_month,\r\n  d.department_name                  AS department,\r\n  c.inpatients,\r\n  c.patient_capacity,\r\n  c.occupancy_rate\r\nFROM health_ehp.gold.fact_department_census_daily c\r\nJOIN health_ehp.gold.dim_department d ON d.department_id = c.department_id",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "8c736b02",
+      "displayName": "ds_billing",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT\r\n  b.billed_at,\r\n  date_trunc('MONTH', b.billed_at)                 AS bill_month,\r\n  b.bill_category,\r\n  b.coverage_category,\r\n  coalesce(b.insurance_type, 'No policy in force') AS insurance_type,\r\n  b.billed_amount,\r\n  b.insurance_amount,\r\n  b.patient_responsibility_amount,\r\n  b.patient_paid_amount,\r\n  b.patient_outstanding_amount,\r\n  b.write_off_amount,\r\n  CASE WHEN b.coverage_category = 'Denied' THEN 1 ELSE 0 END AS is_denied,\r\n  b.patient_aging_bucket\r\nFROM health_ehp.gold.fact_billing b\r\nWHERE NOT b.is_after_cutoff",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "18f2797d",
+      "displayName": "ds_appointments",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT\r\n  a.appointment_at,\r\n  date_trunc('MONTH', a.appointment_at) AS appointment_month,\r\n  a.appointment_type,\r\n  a.status,\r\n  CAST(a.is_no_show AS INT)             AS is_no_show,\r\n  CAST(a.is_cancelled AS INT)           AS is_cancelled\r\nFROM health_ehp.gold.fact_appointment a\r\nWHERE NOT a.is_after_cutoff",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "d4ff1a1c",
+      "displayName": "ds_kpis",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT\r\n  (SELECT count(*) FROM health_ehp.gold.fact_visit) AS visits,\r\n  (SELECT round(avg(length_of_stay_days), 1) FROM health_ehp.gold.fact_visit) AS avg_length_of_stay_days,\r\n  (SELECT round(avg(CAST(is_readmission_30d AS INT)) * 100, 1) FROM health_ehp.gold.fact_visit) AS readmission_rate,\r\n  (SELECT round(avg(occupancy_rate) * 100, 1) FROM health_ehp.gold.fact_department_census_daily\r\n    WHERE census_date >= '2025-01-01') AS occupancy_rate_2025,\r\n  (SELECT sum(billed_amount) FROM health_ehp.gold.fact_billing WHERE NOT is_after_cutoff) AS billed_amount,\r\n  (SELECT round(avg(CASE WHEN coverage_category = 'Denied' THEN 1 ELSE 0 END) * 100, 1)\r\n     FROM health_ehp.gold.fact_billing WHERE NOT is_after_cutoff) AS denied_bill_rate",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "299ccbc7",
+      "displayName": "Healthcare Executive Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "4ae1d5a1",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "# Healthcare Executive Overview\n",
+                    "\n",
+                    "Synthetic hospital data · KPIs as of 2025-09-27 · Source: health\\_ehp.gold"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "38e9cc26",
+            "queries": [
+              {
+                "name": "dashboards/01f1f25d07d31aa4bd1653464433e456/datasets/01f1f25d358c1225b0802cf40900682a_admission_at",
+                "query": {
+                  "datasetName": "495946b4",
+                  "fields": [
+                    {
+                      "name": "admission_at",
+                      "expression": "`admission_at`"
+                    },
+                    {
+                      "name": "admission_at_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f25d07d31aa4bd1653464433e456/datasets/01f1f25d5cf31b43aea50d21ee47b102_census_date",
+                "query": {
+                  "datasetName": "733826c0",
+                  "fields": [
+                    {
+                      "name": "census_date",
+                      "expression": "`census_date`"
+                    },
+                    {
+                      "name": "census_date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f25d07d31aa4bd1653464433e456/datasets/01f1f25d72781b78a65b0c9ee182c1d8_billed_at",
+                "query": {
+                  "datasetName": "8c736b02",
+                  "fields": [
+                    {
+                      "name": "billed_at",
+                      "expression": "`billed_at`"
+                    },
+                    {
+                      "name": "billed_at_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f25d07d31aa4bd1653464433e456/datasets/01f1f25d8916196a87e02c2b151a72c9_appointment_at",
+                "query": {
+                  "datasetName": "18f2797d",
+                  "fields": [
+                    {
+                      "name": "appointment_at",
+                      "expression": "`appointment_at`"
+                    },
+                    {
+                      "name": "appointment_at_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": false
+              },
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "admission_at",
+                    "queryName": "dashboards/01f1f25d07d31aa4bd1653464433e456/datasets/01f1f25d358c1225b0802cf40900682a_admission_at"
+                  },
+                  {
+                    "fieldName": "census_date",
+                    "queryName": "dashboards/01f1f25d07d31aa4bd1653464433e456/datasets/01f1f25d5cf31b43aea50d21ee47b102_census_date"
+                  },
+                  {
+                    "fieldName": "billed_at",
+                    "queryName": "dashboards/01f1f25d07d31aa4bd1653464433e456/datasets/01f1f25d72781b78a65b0c9ee182c1d8_billed_at"
+                  },
+                  {
+                    "fieldName": "appointment_at",
+                    "queryName": "dashboards/01f1f25d07d31aa4bd1653464433e456/datasets/01f1f25d8916196a87e02c2b151a72c9_appointment_at"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "d12fffa8",
+            "queries": [
+              {
+                "name": "dashboards/01f1f25d07d31aa4bd1653464433e456/datasets/01f1f25d358c1225b0802cf40900682a_department",
+                "query": {
+                  "datasetName": "495946b4",
+                  "fields": [
+                    {
+                      "name": "department",
+                      "expression": "`department`"
+                    },
+                    {
+                      "name": "department_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f25d07d31aa4bd1653464433e456/datasets/01f1f25d5cf31b43aea50d21ee47b102_department",
+                "query": {
+                  "datasetName": "733826c0",
+                  "fields": [
+                    {
+                      "name": "department",
+                      "expression": "`department`"
+                    },
+                    {
+                      "name": "department_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "department",
+                    "queryName": "dashboards/01f1f25d07d31aa4bd1653464433e456/datasets/01f1f25d358c1225b0802cf40900682a_department"
+                  },
+                  {
+                    "fieldName": "department",
+                    "queryName": "dashboards/01f1f25d07d31aa4bd1653464433e456/datasets/01f1f25d5cf31b43aea50d21ee47b102_department"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "visits",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d4ff1a1c",
+                  "fields": [
+                    {
+                      "name": "sum(visits)",
+                      "expression": "SUM(`visits`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:24px\">Visits</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(visits)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "c2a1858d",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d4ff1a1c",
+                  "fields": [
+                    {
+                      "name": "sum(avg_length_of_stay_days)",
+                      "expression": "SUM(`avg_length_of_stay_days`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size: 18px;\">Avg length of stay (days)</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(avg_length_of_stay_days)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "870f2ad2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d4ff1a1c",
+                  "fields": [
+                    {
+                      "name": "approx_percentile(readmission_rate, percentage=0_5)",
+                      "expression": "APPROX_PERCENTILE(`readmission_rate`, 0.5)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:18px\">30-day readmission(%)</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "approx_percentile(readmission_rate, percentage=0_5)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "772ccea2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d4ff1a1c",
+                  "fields": [
+                    {
+                      "name": "sum(occupancy_rate_2025)",
+                      "expression": "SUM(`occupancy_rate_2025`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:18px\">Avg occupancy 2025(%)</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(occupancy_rate_2025)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 3,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "a5df5e1e",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d4ff1a1c",
+                  "fields": [
+                    {
+                      "name": "sum(billed_amount)",
+                      "expression": "SUM(`billed_amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:24px\">Billed(USD)</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(billed_amount)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "f2c7e6d7",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "495946b4",
+                  "fields": [
+                    {
+                      "name": "care_setting",
+                      "expression": "`care_setting`"
+                    },
+                    {
+                      "name": "monthly(admission_month)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `admission_month`)"
+                    },
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(admission_month)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "care_setting",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "ab417d24",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "733826c0",
+                  "fields": [
+                    {
+                      "name": "avg(occupancy_rate)",
+                      "expression": "AVG(`occupancy_rate`)"
+                    },
+                    {
+                      "name": "department",
+                      "expression": "`department`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "avg(occupancy_rate)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "department",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "50e64a8e",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "8c736b02",
+                  "fields": [
+                    {
+                      "name": "coverage_category",
+                      "expression": "`coverage_category`"
+                    },
+                    {
+                      "name": "monthly(bill_month)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `bill_month`)"
+                    },
+                    {
+                      "name": "sum(billed_amount)",
+                      "expression": "SUM(`billed_amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(bill_month)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(billed_amount)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "coverage_category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "a37093c0",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "8c736b02",
+                  "fields": [
+                    {
+                      "name": "insurance_type",
+                      "expression": "`insurance_type`"
+                    },
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    },
+                    {
+                      "name": "sum(billed_amount)",
+                      "expression": "SUM(`billed_amount`)"
+                    },
+                    {
+                      "name": "avg(is_denied)",
+                      "expression": "AVG(`is_denied`)"
+                    },
+                    {
+                      "name": "sum(write_off_amount)",
+                      "expression": "SUM(`write_off_amount`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "AVG(`is_denied`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "insurance_type"
+                  },
+                  {
+                    "fieldName": "measure(count)",
+                    "displayName": "Bills"
+                  },
+                  {
+                    "fieldName": "sum(billed_amount)",
+                    "displayName": "Billed"
+                  },
+                  {
+                    "fieldName": "avg(is_denied)",
+                    "displayName": "Denial Rate"
+                  },
+                  {
+                    "fieldName": "sum(write_off_amount)",
+                    "displayName": "Write-Off"
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column",
+                    "field": {
+                      "index": 3
+                    }
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}

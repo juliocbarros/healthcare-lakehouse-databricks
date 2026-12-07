@@ -82,6 +82,9 @@ GitHub Actions needs a non-human identity to deploy to Databricks.
 - ✅ Production runs are reproducible and auditable (who merged what, when).
 - ✅ Least privilege: the deploy identity cannot touch other catalogs or projects.
 - ⚠️ The OAuth secret must be rotated periodically (manual on Free Edition).
+- ⚠️ Tables created by the pipeline are owned by the service principal, so people (including the catalog owner)
+  need an explicit read grant. Analysts get `SELECT` only, at catalog level
+  ([`02_grant_read_access.sql`](../src/00_setup/02_grant_read_access.sql)): data changes only through the pipeline.
 - ✅ Validated end to end: CD deployed the job, and a manual run (ingestion + reconciliation) succeeded as the service principal in 3m36s.
 
 ---
