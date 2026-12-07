@@ -6,6 +6,13 @@ End-to-end data engineering project that turns the raw extracts of a (synthetic)
 
 ---
 
+## Dashboard
+
+![Healthcare Executive Overview](dashboards/executive_overview.png)
+
+Databricks AI/BI dashboard on the Gold layer: scorecard, activity, capacity, revenue and payer mix.
+Details and findings: [dashboards/README.md](dashboards/README.md).
+
 ## Business context
 
 A hospital network exports 22 operational tables (patients, appointments, visits, diagnoses, treatments, medications, billing, payments, insurance, staff, inventory and suppliers) as daily CSV extracts. The goal is to build a reliable, governed lakehouse that supports **clinical**, **financial** and **supply-chain** KPIs, such as:
@@ -50,7 +57,7 @@ Databricks (Free Edition) · Unity Catalog · Delta Lake · PySpark · Spark SQL
 ├── scripts/              # Data upload and docs generators
 ├── tests/                # Unit tests (pytest)
 ├── docs/                 # Requirements, data models, decisions (ADRs)
-├── dashboards/           # Dashboard screenshots
+├── dashboards/           # AI/BI dashboard definition, screenshot and findings
 └── .github/workflows/    # CI
 ```
 
@@ -87,6 +94,8 @@ flowchart LR
 3. Upload the CSV files with [`scripts/upload_to_volume.ps1`](scripts/upload_to_volume.ps1).
 4. Run the job `healthcare-lakehouse-pipeline` (deployed by CD):
    Bronze ingestion → Bronze reconciliation → Silver build → Gold build + data tests.
+5. Grant read access to analysts with [`src/00_setup/02_grant_read_access.sql`](src/00_setup/02_grant_read_access.sql)
+   and import the dashboard from [`dashboards/`](dashboards/).
 
 ## Roadmap
 
@@ -99,7 +108,7 @@ flowchart LR
 - [x] Silver: metadata-driven typing, dedup, quarantine and PII minimization ([data model](docs/silver_data_model.md))
 - [x] Business requirements: leadership questions mapped to KPIs ([doc](docs/business_requirements.md))
 - [x] Gold star schema: 8 dimensions, 11 facts, 86 data tests ([data model](docs/gold_data_model.md))
-- [ ] Dashboard
+- [x] Executive dashboard (Databricks AI/BI)
 
 ## Dataset
 
