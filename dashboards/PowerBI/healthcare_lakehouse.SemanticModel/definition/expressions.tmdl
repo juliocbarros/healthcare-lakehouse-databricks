@@ -1,0 +1,18 @@
+/// Databricks workspace hostname (SQL warehouse > Connection details)
+expression DatabricksHost = "dbc-604bc86c-0b09.cloud.databricks.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ee74f42d-e3e8-4a8a-9e8d-cca4960df967
+
+	annotation PBI_ResultType = Text
+
+/// HTTP path of the Databricks SQL warehouse
+expression DatabricksHttpPath = "/sql/1.0/warehouses/7c3ea71f9ae30d85" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0c69dabe-6b42-4770-a8ee-46bb222a1d9a
+
+	annotation PBI_ResultType = Text
+
+/// Unity Catalog catalog holding the gold schema
+expression Catalog = "health_ehp" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 5d01370f-662f-4724-ac29-c2901a95fe25
+
+	annotation PBI_ResultType = Text
+

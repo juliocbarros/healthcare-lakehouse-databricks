@@ -1,0 +1,96 @@
+table dim_insurance_policy
+	lineageTag: 03153c32-81df-4a0a-ac9f-c68b0abe1371
+
+	column policy_number
+		dataType: string
+		lineageTag: d0c321b5-e799-4d38-8f24-2e20fce9ff88
+		summarizeBy: none
+		sourceColumn: policy_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_id
+		dataType: string
+		isHidden
+		lineageTag: d7d220b1-bedb-4592-ba03-bdf747f39901
+		summarizeBy: none
+		sourceColumn: patient_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column insurer_name
+		dataType: string
+		lineageTag: 7e8f66ee-27bc-4b9b-93a9-5088be8698ef
+		summarizeBy: none
+		sourceColumn: insurer_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column insurance_type
+		dataType: string
+		lineageTag: 6b67a13c-2ae7-46ec-bb98-03dd1c5a3a76
+		summarizeBy: none
+		sourceColumn: insurance_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column payer_category
+		dataType: string
+		lineageTag: edf07e86-abb9-4805-8935-17236717d3a7
+		summarizeBy: none
+		sourceColumn: payer_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column policy_start_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8a285685-cfe6-47d8-8eba-9f145c28e106
+		summarizeBy: none
+		sourceColumn: policy_start_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column policy_end_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 68490e89-ad07-4a4a-95f1-09a7cdc3230f
+		summarizeBy: none
+		sourceColumn: policy_end_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column status
+		dataType: string
+		lineageTag: a6ff7ab6-72de-477d-986e-89b4b2027fc9
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_in_force_at_cutoff
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 488b3620-ba06-4d18-a6a8-f2440d8245a2
+		summarizeBy: none
+		sourceColumn: is_in_force_at_cutoff
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_insurance_policy = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0"]),
+				    CatalogData = Source{[Name = Catalog, Kind = "Database"]}[Data],
+				    GoldSchema = CatalogData{[Name = "gold", Kind = "Schema"]}[Data],
+				    dim_insurance_policy = GoldSchema{[Name = "dim_insurance_policy", Kind = "Table"]}[Data]
+				in
+				    dim_insurance_policy
+
+	annotation PBI_ResultType = Table
+

@@ -20,3 +20,8 @@ data/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Power BI project (PBIP): keep the model/report definitions, never the data cache or local settings
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+*.pbix

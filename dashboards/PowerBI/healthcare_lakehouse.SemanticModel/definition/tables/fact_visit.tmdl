@@ -1,0 +1,249 @@
+table fact_visit
+	lineageTag: 376a7b7c-d361-44d7-af21-1c37c1c6e953
+
+	column visit_key
+		dataType: string
+		isHidden
+		lineageTag: 3c191132-126d-43af-8795-bc51869befa7
+		summarizeBy: none
+		sourceColumn: visit_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column visit_ref
+		dataType: string
+		lineageTag: ab219317-3715-49cb-b591-14c18b8221d3
+		summarizeBy: none
+		sourceColumn: visit_ref
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_id
+		dataType: string
+		isHidden
+		lineageTag: 21f912b5-e8f6-49e4-8e0e-293eb5fbb03e
+		summarizeBy: none
+		sourceColumn: patient_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column medical_team_id
+		dataType: string
+		lineageTag: bac3a83f-b9bf-4cb9-b25f-76d31f95e147
+		summarizeBy: none
+		sourceColumn: medical_team_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column room_id
+		dataType: string
+		isHidden
+		lineageTag: 1ee1d486-a428-4459-ad1c-d6a6d620e1bb
+		summarizeBy: none
+		sourceColumn: room_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_id
+		dataType: string
+		isHidden
+		lineageTag: 23b9fdb5-3871-4fdf-b12f-e0508d97fcf1
+		summarizeBy: none
+		sourceColumn: department_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column admission_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 33444b89-6cb5-4c7d-8d70-887607271afe
+		summarizeBy: none
+		sourceColumn: admission_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column discharge_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: aae9d5b8-ee2b-4e63-a47d-9e467254748e
+		summarizeBy: none
+		sourceColumn: discharge_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column admission_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a620b817-3ece-4433-8561-d8dabc8dce2f
+		summarizeBy: none
+		sourceColumn: admission_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column discharge_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a3fb4d3e-3d86-4215-899d-6fcf9b258b81
+		summarizeBy: none
+		sourceColumn: discharge_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 497d4c3d-3606-41fb-b33a-1284c136b04b
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column visit_type
+		dataType: string
+		lineageTag: 83ccadd1-68fa-4533-a789-67a18b2fa5bd
+		summarizeBy: none
+		sourceColumn: visit_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_from_appointment
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: afd63a4d-f9ab-424f-ac08-b6fdb5bb8079
+		summarizeBy: none
+		sourceColumn: is_from_appointment
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_inpatient
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f9310fa2-17fc-4ccc-aa6c-61a36de18d5b
+		summarizeBy: none
+		sourceColumn: is_inpatient
+
+		annotation SummarizationSetBy = Automatic
+
+	column needs_follow_up
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 3680138e-95aa-4e2e-8114-0b9270cb56de
+		summarizeBy: none
+		sourceColumn: needs_follow_up
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_ambiguous_ref
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 7bbb57e6-0ba2-4f72-b44a-2342d16e6b91
+		summarizeBy: none
+		sourceColumn: is_ambiguous_ref
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_discharged_by_cutoff
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0faaaa1d-b830-4386-aacb-865f91f72bf8
+		summarizeBy: none
+		sourceColumn: is_discharged_by_cutoff
+
+		annotation SummarizationSetBy = Automatic
+
+	column length_of_stay_days
+		dataType: double
+		lineageTag: 5a2549a4-90dd-4daf-b7f6-a6db3b2de238
+		summarizeBy: sum
+		sourceColumn: length_of_stay_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column days_in_hospital_to_cutoff
+		dataType: int64
+		formatString: 0
+		lineageTag: d2a3cb6c-e490-4065-bee1-b0d559dca1ee
+		summarizeBy: sum
+		sourceColumn: days_in_hospital_to_cutoff
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_since_previous_discharge
+		dataType: int64
+		formatString: 0
+		lineageTag: bb2115ec-8094-4790-9142-12c53b974a68
+		summarizeBy: sum
+		sourceColumn: days_since_previous_discharge
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_readmission_30d
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2ddb3a5c-e205-4c6a-a7ad-e426faf57dea
+		summarizeBy: none
+		sourceColumn: is_readmission_30d
+
+		annotation SummarizationSetBy = Automatic
+
+	column diagnoses
+		dataType: int64
+		formatString: 0
+		lineageTag: 7afaccde-6bc4-46b9-bbd7-38c964c8a361
+		summarizeBy: sum
+		sourceColumn: diagnoses
+
+		annotation SummarizationSetBy = Automatic
+
+	column confirmed_diagnoses
+		dataType: int64
+		formatString: 0
+		lineageTag: 8ef53686-fca8-4867-9c96-b72bd78f116b
+		summarizeBy: sum
+		sourceColumn: confirmed_diagnoses
+
+		annotation SummarizationSetBy = Automatic
+
+	column treatments
+		dataType: int64
+		formatString: 0
+		lineageTag: 24619bb3-2aa2-48c7-aeb8-6ceb8f0c9506
+		summarizeBy: sum
+		sourceColumn: treatments
+
+		annotation SummarizationSetBy = Automatic
+
+	column unsuccessful_treatments
+		dataType: int64
+		formatString: 0
+		lineageTag: e661250d-6cac-48b1-9c6a-f4c9e2a27448
+		summarizeBy: sum
+		sourceColumn: unsuccessful_treatments
+
+		annotation SummarizationSetBy = Automatic
+
+	column medications
+		dataType: int64
+		formatString: 0
+		lineageTag: ab430dbe-ac96-4bfc-8059-c8829ce11ed1
+		summarizeBy: sum
+		sourceColumn: medications
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_visit = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0"]),
+				    CatalogData = Source{[Name = Catalog, Kind = "Database"]}[Data],
+				    GoldSchema = CatalogData{[Name = "gold", Kind = "Schema"]}[Data],
+				    fact_visit = GoldSchema{[Name = "fact_visit", Kind = "Table"]}[Data]
+				in
+				    fact_visit
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,59 @@
+relationship AutoDetected_57e540cd-8fe8-4a39-82f8-84369fd6986d
+	fromColumn: dim_room.department_id
+	toColumn: dim_department.department_id
+
+relationship AutoDetected_8addc66a-7929-486f-9114-81f1af99c063
+	fromColumn: fact_department_census_daily.department_id
+	toColumn: dim_department.department_id
+
+relationship AutoDetected_acfd9c23-0c8e-46ee-8355-c85cef7cf313
+	fromColumn: fact_visit.department_id
+	toColumn: dim_department.department_id
+
+relationship AutoDetected_71dfc40f-f2a9-47a3-9b3c-d474fc62b931
+	fromColumn: dim_insurance_policy.patient_id
+	toColumn: dim_patient.patient_id
+
+relationship AutoDetected_baa95320-fd6c-4798-8e32-fdbc56599acb
+	fromColumn: fact_appointment.patient_id
+	toColumn: dim_patient.patient_id
+
+relationship AutoDetected_47bdfb10-31bf-4646-9547-190254f890bf
+	fromColumn: fact_billing.patient_id
+	toColumn: dim_patient.patient_id
+
+relationship AutoDetected_db44198d-1b91-4e5d-bdc3-db22e1315cbc
+	fromColumn: fact_visit.patient_id
+	toColumn: dim_patient.patient_id
+
+relationship AutoDetected_762927c9-b2c6-4111-add1-43584270026a
+	isActive: false
+	fromColumn: fact_visit.room_id
+	toColumn: dim_room.room_id
+
+relationship AutoDetected_987ab678-1a66-4ae8-acb6-4458e9abace6
+	isActive: false
+	fromColumn: fact_billing.visit_key
+	toColumn: fact_visit.visit_key
+
+relationship fact_visit_admission_date_key_dim_date_date_key
+	fromColumn: fact_visit.admission_date_key
+	toColumn: dim_date.date_key
+
+relationship fact_visit_discharge_date_key_dim_date_date_key
+	isActive: false
+	fromColumn: fact_visit.discharge_date_key
+	toColumn: dim_date.date_key
+
+relationship fact_appointment_appointment_date_key_dim_date_date_key
+	fromColumn: fact_appointment.appointment_date_key
+	toColumn: dim_date.date_key
+
+relationship fact_billing_bill_date_key_dim_date_date_key
+	fromColumn: fact_billing.bill_date_key
+	toColumn: dim_date.date_key
+
+relationship fact_department_census_daily_census_date_key_dim_date_date_key
+	fromColumn: fact_department_census_daily.census_date_key
+	toColumn: dim_date.date_key
+

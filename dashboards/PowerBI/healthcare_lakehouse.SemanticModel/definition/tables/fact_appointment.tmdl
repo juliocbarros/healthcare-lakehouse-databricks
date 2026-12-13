@@ -1,0 +1,138 @@
+table fact_appointment
+	lineageTag: 49d23a48-931e-4297-9f65-442bd2d40fbf
+
+	column appointment_id
+		dataType: string
+		lineageTag: 3284e287-0bde-4765-a58c-47014c00caf2
+		summarizeBy: none
+		sourceColumn: appointment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_id
+		dataType: string
+		isHidden
+		lineageTag: 544ca308-e171-4898-843e-fc20b395542b
+		summarizeBy: none
+		sourceColumn: patient_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column doctor_staff_id
+		dataType: string
+		lineageTag: 621544eb-0e8f-4ef3-8731-810177f717aa
+		summarizeBy: none
+		sourceColumn: doctor_staff_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column booked_by_staff_id
+		dataType: string
+		lineageTag: 6bf0f1af-724f-475f-850c-0e4ae401e430
+		summarizeBy: none
+		sourceColumn: booked_by_staff_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column appointment_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 80074147-d8c4-4594-8020-1b276d0990a5
+		summarizeBy: none
+		sourceColumn: appointment_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column appointment_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 67069620-7ccb-4c65-b7ce-f67126c527a0
+		summarizeBy: none
+		sourceColumn: appointment_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 98e767ec-9d5f-4142-9116-e66f9bbf9bcd
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column appointment_type
+		dataType: string
+		lineageTag: de770719-2f68-4d01-8a28-5136f627f1b8
+		summarizeBy: none
+		sourceColumn: appointment_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_completed
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6cd66d7c-83f1-488e-b8e5-db1df9b61ae9
+		summarizeBy: none
+		sourceColumn: is_completed
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_no_show
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2872affd-0f8b-4c00-b4b1-639b6bda5b0f
+		summarizeBy: none
+		sourceColumn: is_no_show
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_cancelled
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: fe34231f-4a4e-4a39-9e8e-1b683d349751
+		summarizeBy: none
+		sourceColumn: is_cancelled
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_scheduled
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8e85b72c-c1be-4265-8061-6b177a22fbd6
+		summarizeBy: none
+		sourceColumn: is_scheduled
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_after_cutoff
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d712b032-517d-4080-8404-44421ba196f0
+		summarizeBy: none
+		sourceColumn: is_after_cutoff
+
+		annotation SummarizationSetBy = Automatic
+
+	column converted_to_visit
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 7751bf82-ed6d-4d0a-a353-4eea5d0ebdbe
+		summarizeBy: none
+		sourceColumn: converted_to_visit
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_appointment = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0"]),
+				    CatalogData = Source{[Name = Catalog, Kind = "Database"]}[Data],
+				    GoldSchema = CatalogData{[Name = "gold", Kind = "Schema"]}[Data],
+				    fact_appointment = GoldSchema{[Name = "fact_appointment", Kind = "Table"]}[Data]
+				in
+				    fact_appointment
+
+	annotation PBI_ResultType = Table
+

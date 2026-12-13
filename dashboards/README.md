@@ -35,3 +35,40 @@ KPIs are reported as of the cutoff date **2025-09-27** (ADR-005).
 
 To recreate it: in Databricks, **Dashboards → Create → Import dashboard from file** and select the `.lvdash.json`.
 The reader needs `SELECT` on the Gold tables: see [`src/00_setup/02_grant_read_access.sql`](../src/00_setup/02_grant_read_access.sql).
+
+## Power BI report (in progress)
+
+![Power BI Executive Overview](PowerBI/powerbi_executive_overview.png)
+
+A second front end on the same Gold tables, built in Power BI Desktop and saved as a **Power BI Project (PBIP)**:
+the semantic model is stored as TMDL and the report as PBIR, so both are plain text and reviewable in pull requests.
+
+| Page | Status | Content |
+|---|---|---|
+| Executive Overview | ✅ Done | Visits, avg length of stay, 30-day readmission, bed occupancy, billed amount; monthly visits vs prior year; occupancy by department; appointment outcomes; billed amount by coverage outcome |
+| Revenue Cycle | 🚧 In progress | Insurer vs patient share, patient aging, payer scorecard, insurance mix |
+
+### Semantic model
+
+- **Tables:** 5 dimensions (`dim_date`, `dim_department`, `dim_patient`, `dim_room`, `dim_insurance_policy`) and
+  4 facts (`fact_visit`, `fact_appointment`, `fact_billing`, `fact_department_census_daily`) in Import mode.
+- **Relationships:** 14, single direction; `dim_date` is the marked date table, with an inactive relationship on the
+  discharge date activated by `USERELATIONSHIP` for the *Discharges* measure.
+- **Measures:** 29 in `_Measures`, grouped in display folders (Activity, Quality, Capacity, Appointments, Revenue).
+  Prior-year measures compare like-for-like periods up to the cutoff date **2025-09-27**, so a partial 2025 is never
+  compared with a full 2024.
+- **Connection:** Power Query parameters `DatabricksHost`, `DatabricksHttpPath` and `Catalog` point to a SQL warehouse;
+  change them to use another workspace. Credentials are never stored in the project.
+- **Values match the Databricks dashboard** (917,331 visits, 94.5-day ALOS, 6.8% readmission, 77.0% occupancy, $10.6bn billed).
+
+### Files
+
+| Path | Content |
+|---|---|
+| `PowerBI/healthcare_lakehouse.pbip` | Entry point: open it in Power BI Desktop |
+| `PowerBI/healthcare_lakehouse.SemanticModel/` | Model definition (TMDL): tables, relationships, measures, parameters |
+| `PowerBI/healthcare_lakehouse.Report/` | Report definition (PBIR): pages, visuals, theme |
+| `PowerBI/assets/` | Custom theme (`healthcare_theme.json`) and page backgrounds |
+
+The data cache (`.pbi/cache.abf`) and local settings are git-ignored: after opening the project, sign in to Databricks
+and click **Refresh**. The reader needs `SELECT` on the Gold tables.

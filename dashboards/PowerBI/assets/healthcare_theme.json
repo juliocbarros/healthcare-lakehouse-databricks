@@ -1,0 +1,64 @@
+{
+  "name": "Healthcare Lakehouse",
+  "dataColors": ["#13A89E", "#0B2545", "#3E92CC", "#F2A541", "#E4572E", "#8FD9D1", "#5B6B7F", "#6C5B9E"],
+  "background": "#FFFFFF",
+  "foreground": "#0B2545",
+  "tableAccent": "#13A89E",
+  "good": "#13A89E",
+  "neutral": "#F2A541",
+  "bad": "#E4572E",
+  "maximum": "#0E7C86",
+  "center": "#8FD9D1",
+  "minimum": "#E8F6F4",
+  "hyperlink": "#3E92CC",
+  "textClasses": {
+    "callout": { "fontFace": "Segoe UI Semibold", "fontSize": 26, "color": "#0B2545" },
+    "title": { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#0B2545" },
+    "header": { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#0B2545" },
+    "label": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#5B6B7F" }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "show": false }],
+        "border": [{ "show": false }],
+        "dropShadow": [{ "show": false }],
+        "title": [{ "show": true, "fontColor": { "solid": { "color": "#0B2545" } }, "fontSize": 12, "fontFamily": "Segoe UI Semibold" }],
+        "padding": [{ "top": 8, "bottom": 8, "left": 14, "right": 14 }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#EEF3F7" } }, "transparency": 0 }],
+        "outspace": [{ "color": { "solid": { "color": "#EEF3F7" } } }]
+      }
+    },
+    "card": {
+      "*": {
+        "labels": [{ "color": { "solid": { "color": "#0B2545" } }, "fontSize": 26, "fontFamily": "Segoe UI Semibold" }],
+        "categoryLabels": [{ "show": true, "color": { "solid": { "color": "#5B6B7F" } }, "fontSize": 10 }]
+      }
+    },
+    "slicer": {
+      "*": {
+        "header": [{ "show": false }],
+        "items": [{ "fontColor": { "solid": { "color": "#FFFFFF" } }, "background": { "solid": { "color": "#0E4C6E" } } }],
+        "date": [{ "fontColor": { "solid": { "color": "#FFFFFF" } } }],
+        "numericInputStyle": [{ "fontColor": { "solid": { "color": "#FFFFFF" } }, "background": { "solid": { "color": "#0E4C6E" } } }]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "columnHeaders": [{ "fontColor": { "solid": { "color": "#FFFFFF" } }, "backColor": { "solid": { "color": "#0B2545" } }, "fontFamily": "Segoe UI Semibold" }],
+        "values": [{ "fontColor": { "solid": { "color": "#0B2545" } }, "backColor": { "solid": { "color": "#FFFFFF" } }, "backColorSecondary": { "solid": { "color": "#F4F8FA" } } }]
+      }
+    },
+    "pivotTable": {
+      "*": {
+        "columnHeaders": [{ "fontColor": { "solid": { "color": "#FFFFFF" } }, "backColor": { "solid": { "color": "#0B2545" } }, "fontFamily": "Segoe UI Semibold" }],
+        "rowHeaders": [{ "fontColor": { "solid": { "color": "#0B2545" } } }],
+        "values": [{ "fontColor": { "solid": { "color": "#0B2545" } }, "backColorSecondary": { "solid": { "color": "#F4F8FA" } } }]
+      }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+table dim_department
+	lineageTag: aff39b59-c9ae-48c6-813a-ac8ec3965121
+
+	column department_id
+		dataType: string
+		lineageTag: 44d84726-4ca9-4ef7-9c81-af9926477203
+		summarizeBy: none
+		sourceColumn: department_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_name
+		dataType: string
+		lineageTag: f134d7ff-26a2-4dd5-bf35-fd73a038006e
+		summarizeBy: none
+		sourceColumn: department_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column description
+		dataType: string
+		lineageTag: 7aa22c4c-ea17-44d1-8840-726675cad1cd
+		summarizeBy: none
+		sourceColumn: description
+
+		annotation SummarizationSetBy = Automatic
+
+	column location
+		dataType: string
+		lineageTag: 769861de-4cfc-4b6c-89a7-2eeff147b81e
+		summarizeBy: none
+		sourceColumn: location
+
+		annotation SummarizationSetBy = Automatic
+
+	column rooms
+		dataType: int64
+		formatString: 0
+		lineageTag: 1460397c-71af-4466-845c-42aef6e422a9
+		summarizeBy: sum
+		sourceColumn: rooms
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_rooms
+		dataType: int64
+		formatString: 0
+		lineageTag: 31976482-3725-47a3-af90-f26dcb450d26
+		summarizeBy: sum
+		sourceColumn: patient_rooms
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_capacity
+		dataType: int64
+		formatString: 0
+		lineageTag: df4dffc2-6f8c-40c6-9501-98e80e15e202
+		summarizeBy: sum
+		sourceColumn: patient_capacity
+
+		annotation SummarizationSetBy = Automatic
+
+	column headcount
+		dataType: int64
+		formatString: 0
+		lineageTag: 523a717c-fb80-409e-b18d-ec33f5261a28
+		summarizeBy: sum
+		sourceColumn: headcount
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_department = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0"]),
+				    CatalogData = Source{[Name = Catalog, Kind = "Database"]}[Data],
+				    GoldSchema = CatalogData{[Name = "gold", Kind = "Schema"]}[Data],
+				    dim_department = GoldSchema{[Name = "dim_department", Kind = "Table"]}[Data]
+				in
+				    dim_department
+
+	annotation PBI_ResultType = Table
+

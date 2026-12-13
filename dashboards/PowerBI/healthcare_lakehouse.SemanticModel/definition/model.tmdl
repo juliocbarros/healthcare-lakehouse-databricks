@@ -1,0 +1,28 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["dim_date","dim_department","dim_insurance_policy","dim_patient","dim_room","fact_appointment","fact_billing","fact_department_census_daily","fact_visit","DatabricksHost","DatabricksHttpPath","Catalog"]
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table dim_date
+ref table dim_department
+ref table dim_insurance_policy
+ref table dim_patient
+ref table dim_room
+ref table fact_appointment
+ref table fact_billing
+ref table fact_department_census_daily
+ref table fact_visit
+ref table _Measures
+
+ref cultureInfo pt-BR
+
