@@ -2,7 +2,7 @@
 
 End-to-end data engineering project that turns the raw extracts of a (synthetic) **hospital information system** into an analytics-ready **star schema**, using the **Medallion Architecture** on **Databricks** with **Unity Catalog**, **Delta Lake** and **PySpark**.
 
-> 🚧 **Status:** in progress. See the [roadmap](#roadmap).
+> ✅ **Status:** end-to-end pipeline, Databricks dashboard and Power BI report complete. See the [roadmap](#roadmap).
 
 ---
 
@@ -13,14 +13,14 @@ End-to-end data engineering project that turns the raw extracts of a (synthetic)
 Databricks AI/BI dashboard on the Gold layer: scorecard, activity, capacity, revenue and payer mix.
 Details and findings: [dashboards/README.md](dashboards/README.md).
 
-### Power BI report (🚧 in progress)
+### Power BI report
 
 ![Power BI Executive Overview](dashboards/PowerBI/powerbi_executive_overview.png)
 
 Power BI report on the same Gold layer: Import model with 14 relationships and 29 DAX measures
 (like-for-like YoY, occupancy, length of stay, readmissions, denial and collection rates), versioned as a
-**PBIP** project (TMDL + PBIR) so every change is reviewable in Git. The *Executive Overview* page is done;
-the *Revenue Cycle* page is under construction. Details: [dashboards/README.md](dashboards/README.md#power-bi-report-in-progress).
+**PBIP** project (TMDL + PBIR) so every change is reviewable in Git. Two pages: *Executive Overview* and *Revenue Cycle*.
+Details: [dashboards/README.md](dashboards/README.md#power-bi-report).
 
 ## Business context
 
@@ -119,7 +119,7 @@ flowchart LR
 - [x] Business requirements: leadership questions mapped to KPIs ([doc](docs/business_requirements.md))
 - [x] Gold star schema: 8 dimensions, 11 facts, 86 data tests ([data model](docs/gold_data_model.md))
 - [x] Executive dashboard (Databricks AI/BI)
-- [ ] Power BI report: semantic model and Executive Overview done, Revenue Cycle page in progress
+- [x] Power BI report: semantic model, Executive Overview and Revenue Cycle pages (PBIP)
 
 ## Dataset
 

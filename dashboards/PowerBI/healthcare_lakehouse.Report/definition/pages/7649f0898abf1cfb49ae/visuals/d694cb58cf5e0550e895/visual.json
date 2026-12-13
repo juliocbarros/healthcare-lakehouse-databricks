@@ -23,12 +23,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Billed Amount"
+                  "Property": "Patient Overdue"
                 }
               },
-              "queryRef": "_Measures.Billed Amount",
-              "nativeQueryRef": "Billed amount",
-              "displayName": "Billed amount"
+              "queryRef": "_Measures.Patient Overdue",
+              "nativeQueryRef": "Patient overdue",
+              "displayName": "Patient overdue"
             }
           ]
         }
@@ -43,7 +43,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Billed Amount"
+                "Property": "Patient Overdue"
               }
             },
             "direction": "Descending"
@@ -161,21 +161,14 @@
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "1000000000D"
+                  "Value": "1000000D"
                 }
               }
             },
             "showBlankAs": {
               "expr": {
                 "Literal": {
-                  "Value": "''"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "25D"
+                  "Value": "'1'"
                 }
               }
             },
@@ -188,7 +181,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.Billed Amount"
+            "metadata": "_Measures.Patient Overdue"
           }
         }
       ],

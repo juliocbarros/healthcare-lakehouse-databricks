@@ -36,7 +36,7 @@ KPIs are reported as of the cutoff date **2025-09-27** (ADR-005).
 To recreate it: in Databricks, **Dashboards → Create → Import dashboard from file** and select the `.lvdash.json`.
 The reader needs `SELECT` on the Gold tables: see [`src/00_setup/02_grant_read_access.sql`](../src/00_setup/02_grant_read_access.sql).
 
-## Power BI report (in progress)
+## Power BI report
 
 ![Power BI Executive Overview](PowerBI/powerbi_executive_overview.png)
 
@@ -46,7 +46,7 @@ the semantic model is stored as TMDL and the report as PBIR, so both are plain t
 | Page | Status | Content |
 |---|---|---|
 | Executive Overview | ✅ Done | Visits, avg length of stay, 30-day readmission, bed occupancy, billed amount; monthly visits vs prior year; occupancy by department; appointment outcomes; billed amount by coverage outcome |
-| Revenue Cycle | 🚧 In progress | Insurer vs patient share, patient aging, payer scorecard, insurance mix |
+| Revenue Cycle | ✅ Done | Billed amount, insurer share, patient collection, denial rate, patient overdue; insurer vs patient share with denial rate; patient balance by aging bucket; payer scorecard; billed amount by insurance type |
 
 ### Semantic model
 

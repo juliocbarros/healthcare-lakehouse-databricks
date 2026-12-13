@@ -23,12 +23,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Readmission Rate 30d"
+                  "Property": "Patient Collection Rate"
                 }
               },
-              "queryRef": "_Measures.Readmission Rate 30d",
-              "nativeQueryRef": "30-day readmission",
-              "displayName": "30-day readmission"
+              "queryRef": "_Measures.Patient Collection Rate",
+              "nativeQueryRef": "Patient collection",
+              "displayName": "Patient collection"
             }
           ]
         }
@@ -43,7 +43,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Readmission Rate 30d"
+                "Property": "Patient Collection Rate"
               }
             },
             "direction": "Descending"
