@@ -4,10 +4,10 @@
   "position": {
     "x": 904,
     "y": 8,
-    "z": 4003,
+    "z": 7000,
     "height": 40,
     "width": 152,
-    "tabOrder": 4003
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "slicer",
@@ -191,23 +191,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "60fff968ba6bcd170d03",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_department"
-              }
-            },
-            "Property": "department_name"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

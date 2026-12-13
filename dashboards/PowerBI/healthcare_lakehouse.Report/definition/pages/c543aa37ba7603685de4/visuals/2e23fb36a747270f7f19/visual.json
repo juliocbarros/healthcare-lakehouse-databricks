@@ -4,10 +4,10 @@
   "position": {
     "x": 672,
     "y": 472.00000000000006,
-    "z": 4009,
+    "z": 13000,
     "height": 216,
     "width": 592,
-    "tabOrder": 4009
+    "tabOrder": 13000
   },
   "visual": {
     "visualType": "columnChart",
@@ -235,37 +235,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "4a08059ae4ef31915e0a",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_date"
-              }
-            },
-            "Property": "year_month"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "5a059301183027ed7745",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Billed Amount"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

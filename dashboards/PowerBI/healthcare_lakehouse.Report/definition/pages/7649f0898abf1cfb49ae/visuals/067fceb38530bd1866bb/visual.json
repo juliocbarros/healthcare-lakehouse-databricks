@@ -23,12 +23,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Occupancy Rate"
+                  "Property": "Denial Rate"
                 }
               },
-              "queryRef": "_Measures.Occupancy Rate",
-              "nativeQueryRef": "Bed occupancy",
-              "displayName": "Bed occupancy"
+              "queryRef": "_Measures.Denial Rate",
+              "nativeQueryRef": "Denial rate",
+              "displayName": "Denial rate"
             }
           ]
         }
@@ -43,7 +43,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Occupancy Rate"
+                "Property": "Denial Rate"
               }
             },
             "direction": "Descending"
