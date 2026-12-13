@@ -13,6 +13,15 @@ End-to-end data engineering project that turns the raw extracts of a (synthetic)
 Databricks AI/BI dashboard on the Gold layer: scorecard, activity, capacity, revenue and payer mix.
 Details and findings: [dashboards/README.md](dashboards/README.md).
 
+### Power BI report (🚧 in progress)
+
+![Power BI Executive Overview](dashboards/PowerBI/powerbi_executive_overview.png)
+
+Power BI report on the same Gold layer: Import model with 14 relationships and 29 DAX measures
+(like-for-like YoY, occupancy, length of stay, readmissions, denial and collection rates), versioned as a
+**PBIP** project (TMDL + PBIR) so every change is reviewable in Git. The *Executive Overview* page is done;
+the *Revenue Cycle* page is under construction. Details: [dashboards/README.md](dashboards/README.md#power-bi-report-in-progress).
+
 ## Business context
 
 A hospital network exports 22 operational tables (patients, appointments, visits, diagnoses, treatments, medications, billing, payments, insurance, staff, inventory and suppliers) as daily CSV extracts. The goal is to build a reliable, governed lakehouse that supports **clinical**, **financial** and **supply-chain** KPIs, such as:
@@ -31,6 +40,7 @@ flowchart LR
     C -->|PySpark · data quality| D[(Silver<br/>clean · typed · PII masked)]
     D -->|Dimensional modeling| E[(Gold<br/>star schema)]
     E --> F[AI/BI Dashboard]
+    E --> G[Power BI report]
 ```
 
 | Layer   | Unity Catalog object               | Responsibility                                            |
@@ -57,7 +67,7 @@ Databricks (Free Edition) · Unity Catalog · Delta Lake · PySpark · Spark SQL
 ├── scripts/              # Data upload and docs generators
 ├── tests/                # Unit tests (pytest)
 ├── docs/                 # Requirements, data models, decisions (ADRs)
-├── dashboards/           # AI/BI dashboard definition, screenshot and findings
+├── dashboards/           # AI/BI dashboard + Power BI project (PBIP), screenshots and findings
 └── .github/workflows/    # CI
 ```
 
@@ -109,6 +119,7 @@ flowchart LR
 - [x] Business requirements: leadership questions mapped to KPIs ([doc](docs/business_requirements.md))
 - [x] Gold star schema: 8 dimensions, 11 facts, 86 data tests ([data model](docs/gold_data_model.md))
 - [x] Executive dashboard (Databricks AI/BI)
+- [ ] Power BI report: semantic model and Executive Overview done, Revenue Cycle page in progress
 
 ## Dataset
 

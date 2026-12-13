@@ -1,0 +1,152 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1583.5817596420889,
+            "y": 472.29535063591879
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "8b92aeb0-f89e-4514-ac07-798e7b7c8c64",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 336.76389909960091,
+            "y": 618.590701271838
+          },
+          "nodeIndex": "dim_date",
+          "nodeLineageTag": "eaf5a38a-6843-48fa-a069-58e9fa5f327e",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2.4047984598539642,
+            "y": 224.20158084578998
+          },
+          "nodeIndex": "dim_department",
+          "nodeLineageTag": "aff39b59-c9ae-48c6-813a-ac8ec3965121",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1390.5817596420889,
+            "y": 0
+          },
+          "nodeIndex": "dim_insurance_policy",
+          "nodeLineageTag": "03153c32-81df-4a0a-ac9f-c68b0abe1371",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1178.4415399998352,
+            "y": 700.6396083807897
+          },
+          "nodeIndex": "dim_patient",
+          "nodeLineageTag": "9aa83db9-e7d5-48a8-af2a-1232aa4e65a4",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 488.24996820691393,
+            "y": -50
+          },
+          "nodeIndex": "dim_room",
+          "nodeLineageTag": "6bb52101-4d06-457a-b232-df47cde87b87",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1077.601816673782,
+            "y": 33.327999864097592
+          },
+          "nodeIndex": "fact_appointment",
+          "nodeLineageTag": "49d23a48-931e-4297-9f65-442bd2d40fbf",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 647.1135475158618,
+            "y": 686.1484186311352
+          },
+          "nodeIndex": "fact_billing",
+          "nodeLineageTag": "7fb2a02b-c651-495f-a7e6-113429348e80",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 8,
+            "y": 687.86805499415868
+          },
+          "nodeIndex": "fact_department_census_daily",
+          "nodeLineageTag": "991390ae-fd39-4473-bd05-5e0b435bfc29",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 777.80008605247986,
+            "y": 11.151130785841417
+          },
+          "nodeIndex": "fact_visit",
+          "nodeLineageTag": "376a7b7c-d361-44d7-af21-1c37c1c6e953",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

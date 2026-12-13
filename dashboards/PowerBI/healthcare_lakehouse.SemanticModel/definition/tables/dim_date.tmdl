@@ -1,0 +1,128 @@
+table dim_date
+	lineageTag: eaf5a38a-6843-48fa-a069-58e9fa5f327e
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ec9a0342-c306-4608-a5ca-01082249a4bd
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		isUnique
+		formatString: Long Date
+		lineageTag: 0f490db2-4399-4f79-945c-dd3a0a08b02e
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: baf9bb99-a5ac-4bd2-896c-2b24e39948c6
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 166af0df-3452-4d60-9a64-0cc731281f4d
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: 16bad087-c744-4825-a66f-fe83e68853c8
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 0a37dda7-0e9b-49bd-8dc2-536d5836e7a7
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: string
+		lineageTag: a0a69f07-83d6-4474-9c8b-e0ce2bc898e1
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_of_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 9899e3c8-df5f-4898-a658-1b80f4482d0f
+		summarizeBy: none
+		sourceColumn: week_of_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week
+		dataType: int64
+		formatString: 0
+		lineageTag: 69d2d576-9a3a-471b-87ce-3c0ee493e8e8
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_name
+		dataType: string
+		lineageTag: bb71961e-c99a-4a67-96a2-f6a269582240
+		summarizeBy: none
+		sourceColumn: day_name
+		sortByColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 86e30e11-20d5-4146-8fe6-73ea56d3d6eb
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_after_cutoff
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 71c8287d-6a8a-474f-a447-d7158eed4215
+		summarizeBy: none
+		sourceColumn: is_after_cutoff
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0"]),
+				    CatalogData = Source{[Name = Catalog, Kind = "Database"]}[Data],
+				    GoldSchema = CatalogData{[Name = "gold", Kind = "Schema"]}[Data],
+				    dim_date = GoldSchema{[Name = "dim_date", Kind = "Table"]}[Data]
+				in
+				    dim_date
+
+	annotation PBI_ResultType = Table
+

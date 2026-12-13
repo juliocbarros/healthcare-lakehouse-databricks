@@ -1,0 +1,101 @@
+table fact_department_census_daily
+	lineageTag: 991390ae-fd39-4473-bd05-5e0b435bfc29
+
+	column census_key
+		dataType: string
+		isHidden
+		lineageTag: c04e8ba3-a6aa-487a-bf19-1289ab69aaa1
+		summarizeBy: none
+		sourceColumn: census_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_id
+		dataType: string
+		isHidden
+		lineageTag: 76f6b173-7817-4f7d-a754-ef303bcdc6c4
+		summarizeBy: none
+		sourceColumn: department_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column census_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b5275d32-1d91-48e3-af99-9d0cb3d838ca
+		summarizeBy: none
+		sourceColumn: census_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column census_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6e4a9b10-4d12-4d18-be20-e9c59871ab33
+		summarizeBy: none
+		sourceColumn: census_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column admissions
+		dataType: int64
+		formatString: 0
+		lineageTag: fa23aa89-b6c4-4034-8119-fdedcd73c38f
+		summarizeBy: sum
+		sourceColumn: admissions
+
+		annotation SummarizationSetBy = Automatic
+
+	column discharges
+		dataType: int64
+		formatString: 0
+		lineageTag: 289fc6c5-96b8-4959-b6db-b52609465b88
+		summarizeBy: sum
+		sourceColumn: discharges
+
+		annotation SummarizationSetBy = Automatic
+
+	column inpatients
+		dataType: int64
+		formatString: 0
+		lineageTag: e632a3c2-759e-401e-ac62-5691729e3ec3
+		summarizeBy: sum
+		sourceColumn: inpatients
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_capacity
+		dataType: int64
+		formatString: 0
+		lineageTag: eb19ceb9-67b1-4890-a149-5a2dc22f4276
+		summarizeBy: sum
+		sourceColumn: patient_capacity
+
+		annotation SummarizationSetBy = Automatic
+
+	column occupancy_rate
+		dataType: double
+		lineageTag: de9a9f7e-5ce8-4210-967e-aa276fe8c33b
+		summarizeBy: sum
+		sourceColumn: occupancy_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_department_census_daily = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0"]),
+				    CatalogData = Source{[Name = Catalog, Kind = "Database"]}[Data],
+				    GoldSchema = CatalogData{[Name = "gold", Kind = "Schema"]}[Data],
+				    fact_department_census_daily = GoldSchema{[Name = "fact_department_census_daily", Kind = "Table"]}[Data]
+				in
+				    fact_department_census_daily
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,270 @@
+table fact_billing
+	lineageTag: 7fb2a02b-c651-495f-a7e6-113429348e80
+
+	column bill_key
+		dataType: string
+		isHidden
+		lineageTag: 61bb6027-1c65-4685-806a-e34968d2af6b
+		summarizeBy: none
+		sourceColumn: bill_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column visit_key
+		dataType: string
+		isHidden
+		lineageTag: 2a597d08-3e09-4b4a-9623-72d39ec99693
+		summarizeBy: none
+		sourceColumn: visit_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column visit_ref
+		dataType: string
+		lineageTag: b0071fc4-4bcd-48f4-82b9-0cc67d9426cc
+		summarizeBy: none
+		sourceColumn: visit_ref
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_id
+		dataType: string
+		isHidden
+		lineageTag: 22377f0f-8eec-4e85-bd77-76c056d2506d
+		summarizeBy: none
+		sourceColumn: patient_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column bill_category
+		dataType: string
+		lineageTag: 4f61282a-98d4-4ac0-b3ee-65d0d1ce1b3d
+		summarizeBy: none
+		sourceColumn: bill_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column bill_type_code
+		dataType: string
+		lineageTag: 3733302a-91ea-4253-b20c-fc99ef8ab4a8
+		summarizeBy: none
+		sourceColumn: bill_type_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column bill_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fa475fa2-7a16-4c39-94d8-b25be749ca41
+		summarizeBy: none
+		sourceColumn: bill_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column billed_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 8b6fb154-3973-487e-911c-9aae0be26840
+		summarizeBy: none
+		sourceColumn: billed_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_after_cutoff
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8f05f165-9116-4a3b-8c05-7ee822b5d87c
+		summarizeBy: none
+		sourceColumn: is_after_cutoff
+
+		annotation SummarizationSetBy = Automatic
+
+	column coverage_status
+		dataType: string
+		lineageTag: 0dc19e4a-ae7e-4346-b965-e68f429c42d0
+		summarizeBy: none
+		sourceColumn: coverage_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column coverage_category
+		dataType: string
+		lineageTag: cabd1276-01de-4a4c-b142-307df4f02056
+		summarizeBy: none
+		sourceColumn: coverage_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column insurance_coverage_rate
+		dataType: double
+		lineageTag: bf451fa6-d903-467f-a84c-6cf66412290b
+		summarizeBy: sum
+		sourceColumn: insurance_coverage_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column billed_amount
+		dataType: double
+		lineageTag: b4d8116c-1b85-4e06-acc2-1bde688dbef2
+		summarizeBy: sum
+		sourceColumn: billed_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column insurance_amount
+		dataType: double
+		lineageTag: 67c742cb-9ce7-4053-b1e8-67f635a23c39
+		summarizeBy: sum
+		sourceColumn: insurance_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column patient_responsibility_amount
+		dataType: double
+		lineageTag: 1ecafe39-8d05-4c3a-b1a6-54fee7dc8b76
+		summarizeBy: sum
+		sourceColumn: patient_responsibility_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column write_off_amount
+		dataType: double
+		lineageTag: 7d01c493-657d-4800-9cfe-b8e67fb81927
+		summarizeBy: sum
+		sourceColumn: write_off_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column installments
+		dataType: int64
+		formatString: 0
+		lineageTag: 0280b814-53a3-4a4e-bdbc-738aa48e756f
+		summarizeBy: sum
+		sourceColumn: installments
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_paid_amount
+		dataType: double
+		lineageTag: 08d93c53-4037-4fd7-a03a-aea58e2008b7
+		summarizeBy: sum
+		sourceColumn: patient_paid_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column patient_overdue_amount
+		dataType: double
+		lineageTag: 969c8c61-d5c3-4937-a711-62dc23a27c9e
+		summarizeBy: sum
+		sourceColumn: patient_overdue_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column patient_scheduled_amount
+		dataType: double
+		lineageTag: c5c903d5-a1eb-417e-abd9-e90d355a5ea7
+		summarizeBy: sum
+		sourceColumn: patient_scheduled_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column patient_outstanding_amount
+		dataType: double
+		lineageTag: 201d55d6-65c6-4959-912b-3d46f087d976
+		summarizeBy: sum
+		sourceColumn: patient_outstanding_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column last_payment_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9df100a7-24b3-4f8c-a95c-06e92528943d
+		summarizeBy: none
+		sourceColumn: last_payment_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_to_last_payment
+		dataType: int64
+		formatString: 0
+		lineageTag: 1e10c800-12be-48ae-9957-686b47a2f1ef
+		summarizeBy: sum
+		sourceColumn: days_to_last_payment
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_aging_bucket
+		dataType: string
+		lineageTag: a0b703cd-0f28-4ef6-bfbd-78e188cb00b1
+		summarizeBy: none
+		sourceColumn: patient_aging_bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column primary_policy_number
+		dataType: string
+		isHidden
+		lineageTag: 3dac06c7-840c-49fc-9f8f-f7c87caa0f00
+		summarizeBy: none
+		sourceColumn: primary_policy_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column insurer_name
+		dataType: string
+		lineageTag: 23333fc6-7211-4186-a7e0-9b50840710c8
+		summarizeBy: none
+		sourceColumn: insurer_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column insurance_type
+		dataType: string
+		lineageTag: af245c0c-73dd-4cf2-8c6e-e313adef0ef9
+		summarizeBy: none
+		sourceColumn: insurance_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column policies_in_force
+		dataType: int64
+		formatString: 0
+		lineageTag: 03e830ed-41e0-40f3-bf44-eb40f0ab51d1
+		summarizeBy: sum
+		sourceColumn: policies_in_force
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_billing = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0"]),
+				    CatalogData = Source{[Name = Catalog, Kind = "Database"]}[Data],
+				    GoldSchema = CatalogData{[Name = "gold", Kind = "Schema"]}[Data],
+				    fact_billing = GoldSchema{[Name = "fact_billing", Kind = "Table"]}[Data]
+				in
+				    fact_billing
+
+	annotation PBI_ResultType = Table
+

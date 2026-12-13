@@ -1,0 +1,195 @@
+/// Business measures of the Healthcare Lakehouse (see docs/business_requirements.md)
+table _Measures
+	lineageTag: 8b92aeb0-f89e-4514-ac07-798e7b7c8c64
+
+	/// Visits by admission date (E1)
+	measure Visits = COUNTROWS ( fact_visit )
+		formatString: #,0
+		displayFolder: 1. Activity
+		lineageTag: 3f001569-be3b-4e17-8634-314e76225c5a
+
+	/// Visits in the same dates of the previous year, limited to dates up to the cutoff (like-for-like)
+	measure 'Visits PY' =
+			VAR _datesToCutoff = CALCULATETABLE ( VALUES ( dim_date[date] ), dim_date[is_after_cutoff] = FALSE () )
+			RETURN CALCULATE ( [Visits], SAMEPERIODLASTYEAR ( _datesToCutoff ) )
+		formatString: #,0
+		displayFolder: 1. Activity
+		lineageTag: 5004f533-1b3e-4115-87c6-b03e477177a2
+
+	/// Year-over-year change in visits, like-for-like up to the cutoff
+	measure 'Visits YoY %' = IF ( NOT ISBLANK ( [Visits] ), DIVIDE ( [Visits] - [Visits PY], [Visits PY] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1. Activity
+		lineageTag: 87676cb7-299b-4112-88f1-1d0e6e7150ab
+
+	/// Visits with a room (C5)
+	measure 'Inpatient Visits' = CALCULATE ( [Visits], fact_visit[is_inpatient] = TRUE () )
+		formatString: #,0
+		displayFolder: 1. Activity
+		lineageTag: c20e816a-13f2-4856-a3b3-6c364c77d2a8
+
+	/// Visits by discharge date, up to the cutoff (uses the inactive discharge-date relationship)
+	measure Discharges = CALCULATE ( [Visits], USERELATIONSHIP ( fact_visit[discharge_date_key], dim_date[date_key] ), fact_visit[is_discharged_by_cutoff] = TRUE () )
+		formatString: #,0
+		displayFolder: 1. Activity
+		lineageTag: 8c8099d6-3270-483c-a0ad-0187394dc7e7
+
+	/// Average length of stay of visits discharged by the cutoff (E2)
+	measure 'Avg Length of Stay (days)' = AVERAGE ( fact_visit[length_of_stay_days] )
+		displayFolder: 1. Activity
+		lineageTag: dfaa50fc-5bbb-43b4-9ae8-54480bb65045
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Admissions within 30 days of the previous discharge (E9)
+	measure 'Readmission Rate 30d' = DIVIDE ( CALCULATE ( [Visits], fact_visit[is_readmission_30d] = TRUE () ), [Visits] )
+		formatString: 0.0%
+		displayFolder: 2. Quality
+		lineageTag: 072c8538-6ae3-4313-a1d5-c7fd8f2532af
+
+	/// Visits with status Need Follow-Up (C4)
+	measure 'Follow-up Rate' = DIVIDE ( CALCULATE ( [Visits], fact_visit[needs_follow_up] = TRUE () ), [Visits] )
+		formatString: 0.0%
+		displayFolder: 2. Quality
+		lineageTag: 03e3482b-4ccd-4dff-b915-910d7bb7e38a
+
+	/// Inpatient-days / bed-days, weighted by department capacity (E3)
+	measure 'Occupancy Rate' = DIVIDE ( SUM ( fact_department_census_daily[inpatients] ), SUM ( fact_department_census_daily[patient_capacity] ) )
+		formatString: 0.0%
+		displayFolder: 3. Capacity
+		lineageTag: 22860a60-c596-4be0-a00e-642a3f444924
+
+	/// Average number of patients in hospital per day
+	measure 'Avg Daily Inpatients' = AVERAGEX ( VALUES ( dim_date[date] ), CALCULATE ( SUM ( fact_department_census_daily[inpatients] ) ) )
+		formatString: #,0
+		displayFolder: 3. Capacity
+		lineageTag: a00432e5-7770-4cf2-9d65-e30fc7d032c4
+
+	/// Appointments up to the cutoff date
+	measure Appointments = CALCULATE ( COUNTROWS ( fact_appointment ), fact_appointment[is_after_cutoff] = FALSE () )
+		formatString: #,0
+		displayFolder: 4. Appointments
+		lineageTag: 18a5195e-821e-4e4e-add0-d468b94eb977
+
+	/// No-show appointments / appointments (E8)
+	measure 'No-show Rate' = DIVIDE ( CALCULATE ( [Appointments], fact_appointment[is_no_show] = TRUE () ), [Appointments] )
+		formatString: 0.0%
+		displayFolder: 4. Appointments
+		lineageTag: 687c3435-a195-40c1-a5d6-5926fdeb189e
+
+	/// Cancelled appointments / appointments (C3)
+	measure 'Cancellation Rate' = DIVIDE ( CALCULATE ( [Appointments], fact_appointment[is_cancelled] = TRUE () ), [Appointments] )
+		formatString: 0.0%
+		displayFolder: 4. Appointments
+		lineageTag: e0cc28d1-ad7c-4cb2-9d73-74b8f07bf47f
+
+	/// Appointments that became a visit (C2)
+	measure 'Appointment Conversion Rate' = DIVIDE ( CALCULATE ( [Appointments], fact_appointment[converted_to_visit] = TRUE () ), [Appointments] )
+		formatString: 0.0%
+		displayFolder: 4. Appointments
+		lineageTag: 6033ec1f-6ecd-47d5-be2d-1a56db59d88c
+
+	/// Bills issued up to the cutoff
+	measure Bills = CALCULATE ( COUNTROWS ( fact_billing ), fact_billing[is_after_cutoff] = FALSE () )
+		formatString: #,0
+		displayFolder: 5. Revenue
+		lineageTag: 432d4118-fb8b-46c3-a058-de5975bda4c7
+
+	/// Billed amount up to the cutoff (E4)
+	measure 'Billed Amount' = CALCULATE ( SUM ( fact_billing[billed_amount] ), fact_billing[is_after_cutoff] = FALSE () )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 5. Revenue
+		lineageTag: 301b00ae-7b3b-443d-abb7-88515a0a775e
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-US"}
+
+	/// Billed amount in the same dates of the previous year, limited to dates up to the cutoff (like-for-like)
+	measure 'Billed Amount PY' =
+			VAR _datesToCutoff = CALCULATETABLE ( VALUES ( dim_date[date] ), dim_date[is_after_cutoff] = FALSE () )
+			RETURN CALCULATE ( [Billed Amount], SAMEPERIODLASTYEAR ( _datesToCutoff ) )
+		formatString: \$#,0
+		displayFolder: 5. Revenue
+		lineageTag: b2df3427-31fa-4e9c-a8ab-6f4cf6f8e4d6
+
+	/// Year-over-year change in billed amount, like-for-like up to the cutoff
+	measure 'Billed Amount YoY %' = IF ( NOT ISBLANK ( [Billed Amount] ), DIVIDE ( [Billed Amount] - [Billed Amount PY], [Billed Amount PY] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 5. Revenue
+		lineageTag: 8617cad1-18e8-4de7-bce3-7d33b2753070
+
+	/// Share paid by insurers: billed x coverage (R3)
+	measure 'Insurance Amount' = CALCULATE ( SUM ( fact_billing[insurance_amount] ), fact_billing[is_after_cutoff] = FALSE () )
+		formatString: \$#,0
+		displayFolder: 5. Revenue
+		lineageTag: 70e63057-d789-45da-bc58-c9b38dea4505
+
+	/// Share owed by patients: billed x (1 - coverage) (R3)
+	measure 'Patient Responsibility' = CALCULATE ( SUM ( fact_billing[patient_responsibility_amount] ), fact_billing[is_after_cutoff] = FALSE () )
+		formatString: \$#,0
+		displayFolder: 5. Revenue
+		lineageTag: f116400a-712a-420d-bf1c-2091dec9f15e
+
+	/// Patient installments paid up to the cutoff
+	measure 'Patient Paid' = CALCULATE ( SUM ( fact_billing[patient_paid_amount] ), fact_billing[is_after_cutoff] = FALSE () )
+		formatString: \$#,0
+		displayFolder: 5. Revenue
+		lineageTag: 1ba186ec-1c4c-45b8-9d05-1089a86b2c45
+
+	/// Patient paid / patient responsibility (E7)
+	measure 'Patient Collection Rate' = DIVIDE ( [Patient Paid], [Patient Responsibility] )
+		formatString: 0.0%
+		displayFolder: 5. Revenue
+		lineageTag: 57b26aef-9ecd-4815-b3f3-7f1f8196f91c
+
+	/// Patient share not yet paid at the cutoff
+	measure 'Patient Outstanding' = CALCULATE ( SUM ( fact_billing[patient_outstanding_amount] ), fact_billing[is_after_cutoff] = FALSE () )
+		formatString: \$#,0
+		displayFolder: 5. Revenue
+		lineageTag: 17fdace3-7418-4e0b-a4a6-830a69728536
+
+	/// Pending installments due before the cutoff (R5)
+	measure 'Patient Overdue' = CALCULATE ( SUM ( fact_billing[patient_overdue_amount] ), fact_billing[is_after_cutoff] = FALSE () )
+		formatString: \$#,0
+		displayFolder: 5. Revenue
+		lineageTag: 0bfd22f7-a50d-49cb-ba10-4941e19e8fdb
+
+	/// Billed amount denied by insurers
+	measure 'Denied Amount' = CALCULATE ( [Billed Amount], fact_billing[coverage_category] = "Denied" )
+		formatString: \$#,0
+		displayFolder: 5. Revenue
+		lineageTag: 917266fb-60cb-453d-975b-c78af6146155
+
+	/// Denied amount / billed amount (E5)
+	measure 'Denial Rate' = DIVIDE ( [Denied Amount], [Billed Amount] )
+		formatString: 0.0%
+		displayFolder: 5. Revenue
+		lineageTag: 6830da07-8d48-4aa1-b287-3da7350b449f
+
+	/// Billed amount written off
+	measure 'Write-off Amount' = CALCULATE ( SUM ( fact_billing[write_off_amount] ), fact_billing[is_after_cutoff] = FALSE () )
+		formatString: \$#,0
+		displayFolder: 5. Revenue
+		lineageTag: 2646ffff-e37e-48ef-a929-f8f960e233fd
+
+	/// Write-off amount / billed amount (E6)
+	measure 'Write-off Rate' = DIVIDE ( [Write-off Amount], [Billed Amount] )
+		formatString: 0.0%
+		displayFolder: 5. Revenue
+		lineageTag: 5cf8ec3a-6156-4599-a84a-4c5795b8450a
+
+	/// Days from bill to last patient payment (R4)
+	measure 'Avg Days to Pay' = CALCULATE ( AVERAGE ( fact_billing[days_to_last_payment] ), fact_billing[is_after_cutoff] = FALSE () )
+		formatString: #,0.0
+		displayFolder: 5. Revenue
+		lineageTag: 950f55b5-2f8b-4c44-a7db-0d7cf21c653e
+
+	column placeholder
+		isHidden
+		lineageTag: 13bdf3a3-cd09-47e9-9b47-10984eb41064
+		isNameInferred
+		sourceColumn: [placeholder]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("placeholder", BLANK())
+

@@ -1,0 +1,75 @@
+table dim_room
+	lineageTag: 6bb52101-4d06-457a-b232-df47cde87b87
+
+	column room_id
+		dataType: string
+		lineageTag: 9e1200ef-37c0-43ef-b9c4-43451a9c2e38
+		summarizeBy: none
+		sourceColumn: room_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_id
+		dataType: string
+		isHidden
+		lineageTag: bd57717c-cd9d-4e31-9bb5-13fbed9c09e7
+		summarizeBy: none
+		sourceColumn: department_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_name
+		dataType: string
+		lineageTag: 6bdade8f-7618-48ec-af9f-c85a75219a48
+		summarizeBy: none
+		sourceColumn: department_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column purpose
+		dataType: string
+		lineageTag: 2077839a-c548-4a1d-baf7-335b91838ba9
+		summarizeBy: none
+		sourceColumn: purpose
+
+		annotation SummarizationSetBy = Automatic
+
+	column room_size
+		dataType: string
+		lineageTag: 8a6cbaad-cafa-481f-bf7c-df750117b72d
+		summarizeBy: none
+		sourceColumn: room_size
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacity
+		dataType: int64
+		formatString: 0
+		lineageTag: a64d669f-0666-4cb5-a8e6-47ea937746fb
+		summarizeBy: sum
+		sourceColumn: capacity
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_patient_room
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: bf0d03da-bcc1-4cc6-b112-8ff913d3b3b0
+		summarizeBy: none
+		sourceColumn: is_patient_room
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_room = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0"]),
+				    CatalogData = Source{[Name = Catalog, Kind = "Database"]}[Data],
+				    GoldSchema = CatalogData{[Name = "gold", Kind = "Schema"]}[Data],
+				    dim_room = GoldSchema{[Name = "dim_room", Kind = "Table"]}[Data]
+				in
+				    dim_room
+
+	annotation PBI_ResultType = Table
+
